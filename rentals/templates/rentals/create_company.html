@@ -1,0 +1,113 @@
+{% extends 'rentals/base.html' %} 
+{% block title %}Create Your Company{% endblock %}
+
+{% block extra_styles %} 
+<style>
+    /* Reusing similar styles from signup/login */
+    .form-container {
+        max-width: 500px; 
+        margin: 40px auto; 
+        padding: 30px; 
+        background-color: #fff; 
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        border-radius: 8px;
+    }
+    .form-container h1 {
+        text-align: center;
+        margin-bottom: 15px;
+        color: #333;
+    }
+    .form-container p {
+         text-align: center;
+         margin-bottom: 25px;
+         color: #555;
+    }
+    .form-group { 
+        margin-bottom: 15px;
+    }
+    label {
+        display: block; 
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+    }
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box; 
+    }
+    textarea {
+        resize: vertical; /* Allow vertical resizing */
+    }
+    button {
+        background-color: #007bff; /* Blue button */
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        width: 100%; 
+        margin-top: 10px;
+    }
+    button:hover {
+        background-color: #0056b3;
+    }
+    /* Style for messages */
+    .messages { margin-bottom: 15px; }
+    .messages p { padding: 10px; border-radius: 4px; color: #fff; margin: 5px 0; }
+    .messages .error { background-color: #dc3545; border: 1px solid #dc3545; }
+    .messages .success { background-color: #28a745; border: 1px solid #28a745; }
+    .messages .info { background-color: #17a2b8; border: 1px solid #17a2b8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Create Your Company Profile</h1>
+    <p>Welcome! Please enter your company's details to get started.</p>
+
+    {% if messages %}
+        <div class="messages">
+        {% for message in messages %}
+            <p class="{{ message.tags }}">{{ message }}</p> {# Use tags for styling #}
+        {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="name">Company Name:</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Company Email (Optional):</label>
+            <input type="email" id="email" name="email">
+        </div>
+        <div class="form-group">
+            <label for="phone">Company Phone (Optional):</label>
+            <input type="text" id="phone" name="phone">
+        </div>
+        <div class="form-group">
+            <label for="address">Company Address (Optional):</label>
+            <textarea id="address" name="address" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="currency">Currency:</label>
+            <select id="currency" name="currency" required>
+                {% for code, name in currency_choices %}
+                    <option value="{{ code }}">{{ name }}</option>
+                {% endfor %}
+            </select>
+            <div style="font-size: 0.85em; color: #6c757d; margin-top: 4px;">Select the currency you'll use throughout the system</div>
+        </div>
+        <button type="submit">Create Company</button>
+    </form>
+</div>
+{% endblock %}

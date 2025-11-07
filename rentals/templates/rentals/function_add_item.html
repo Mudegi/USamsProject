@@ -1,0 +1,124 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Add Item/Asset to Function{% endblock %}
+
+{% block content %}
+<h1>Add Item/Asset to {{ function.name }}</h1>
+
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <p style="color: #6c757d; margin-bottom: 20px;">
+            Function Date: <strong>{{ function.date|date:"F d, Y" }}</strong> at <strong>{{ function.time|time:"g:i A" }}</strong>
+        </p>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 20px;">
+                <label for="item_type" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">
+                    Type <span style="color: #dc3545;">*</span>
+                </label>
+                <select name="item_type" id="item_type" required
+                        style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;"
+                        onchange="toggleItemFields()">
+                    <option value="">Select type...</option>
+                    <option value="item">Inventory Item</option>
+                    <option value="asset">Serialized Asset</option>
+                </select>
+            </div>
+            
+            <!-- Inventory Item Fields -->
+            <div id="item_fields" style="display: none;">
+                <div style="margin-bottom: 20px;">
+                    <label for="item_id" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">
+                        Item <span style="color: #dc3545;">*</span>
+                    </label>
+                    <select name="item_id" id="item_id"
+                            style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                        <option value="">Select an item...</option>
+                        {% for item in items %}
+                            <option value="{{ item.id }}" data-stock="{{ item.current_stock }}">
+                                {{ item.name }} ({{ item.current_stock }} in stock)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label for="quantity" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">
+                        Quantity <span style="color: #dc3545;">*</span>
+                    </label>
+                    <input type="number" name="quantity" id="quantity" min="1" value="1" required
+                           style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                </div>
+            </div>
+            
+            <!-- Serialized Asset Fields -->
+            <div id="asset_fields" style="display: none;">
+                <div style="margin-bottom: 20px;">
+                    <label for="asset_id" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">
+                        Asset <span style="color: #dc3545;">*</span>
+                    </label>
+                    <select name="asset_id" id="asset_id"
+                            style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                        <option value="">Select an asset...</option>
+                        {% for asset in assets %}
+                            <option value="{{ asset.id }}">
+                                {{ asset.name }} ({{ asset.serial_number }}) - {{ asset.status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label for="notes" style="display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50;">
+                    Notes (Optional)
+                </label>
+                <textarea name="notes" id="notes" rows="3"
+                          style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px; resize: vertical;"
+                          placeholder="Any notes about this assignment"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 12px; margin-top: 30px;">
+                <button type="submit" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; border: none; border-radius: 6px; font-weight: 500; font-size: 16px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                    <i class="fas fa-plus"></i> Add to Function
+                </button>
+                <a href="{% url 'function-detail' function.id %}" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 16px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleItemFields() {
+    const itemType = document.getElementById('item_type').value;
+    const itemFields = document.getElementById('item_fields');
+    const assetFields = document.getElementById('asset_fields');
+    const itemSelect = document.getElementById('item_id');
+    const assetSelect = document.getElementById('asset_id');
+    
+    if (itemType === 'item') {
+        itemFields.style.display = 'block';
+        assetFields.style.display = 'none';
+        itemSelect.required = true;
+        assetSelect.required = false;
+        assetSelect.value = '';
+    } else if (itemType === 'asset') {
+        itemFields.style.display = 'none';
+        assetFields.style.display = 'block';
+        itemSelect.required = false;
+        assetSelect.required = true;
+        itemSelect.value = '';
+    } else {
+        itemFields.style.display = 'none';
+        assetFields.style.display = 'none';
+        itemSelect.required = false;
+        assetSelect.required = false;
+    }
+}
+</script>
+{% endblock %}
+

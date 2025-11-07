@@ -1,0 +1,108 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Add Expense - {{ function.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'function-detail' function.id %}" class="back-link">
+        ← Back to Function
+    </a>
+    
+    <div class="page-header">
+        <h1 class="page-title">
+            <span>💰</span> Add Expense
+        </h1>
+        <p style="color: #6c757d; margin-top: 10px;">Record an expense for {{ function.name }}</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-content">
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div style="background: #ffebee; color: #c62828; padding: 12px; border-radius: 4px; margin-bottom: 20px;">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="{{ form.expense_type.id_for_label }}">{{ form.expense_type.label }}</label>
+                        {{ form.expense_type }}
+                        {% if form.expense_type.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                                {{ form.expense_type.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.expense_date.id_for_label }}">{{ form.expense_date.label }}</label>
+                        {{ form.expense_date }}
+                        {% if form.expense_date.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                                {{ form.expense_date.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.description.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+                        <div style="position: relative;">
+                            <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #6c757d;">$</span>
+                            {{ form.amount }}
+                        </div>
+                        {% if form.amount.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                                {{ form.amount.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.receipt_number.id_for_label }}">{{ form.receipt_number.label }}</label>
+                        {{ form.receipt_number }}
+                        {% if form.receipt_number.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                                {{ form.receipt_number.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                    {{ form.notes }}
+                    {% if form.notes.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.notes.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+                    <a href="{% url 'function-detail' function.id %}" class="btn" style="background: #6c757d; color: white;">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <span>💾</span> Save Expense
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,281 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Company Setup Checklist - USAMS{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .setup-container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .setup-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    .setup-header h1 {
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    .setup-header p {
+        color: #718096;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        margin-bottom: 40px;
+        text-align: center;
+    }
+    .progress-bar {
+        width: 100%;
+        height: 20px;
+        background: #edf2f7;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 20px 0;
+    }
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        width: {{ completion_percentage }}%;
+        transition: width 0.3s ease;
+    }
+    .progress-text {
+        color: #2d3748;
+        font-size: 1.1em;
+        font-weight: 500;
+    }
+
+    /* Task Lists */
+    .task-section {
+        margin-bottom: 40px;
+    }
+    .task-section h2 {
+        color: #2d3748;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+    }
+    .task-section h2 .badge {
+        font-size: 0.7em;
+        padding: 4px 8px;
+        border-radius: 15px;
+        margin-left: 10px;
+    }
+    .badge-required {
+        background: #fed7d7;
+        color: #c53030;
+    }
+    .badge-recommended {
+        background: #feebc8;
+        color: #c05621;
+    }
+    .badge-optional {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    .task-list {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .task-item {
+        padding: 20px;
+        border-bottom: 1px solid #edf2f7;
+        display: flex;
+        align-items: center;
+        transition: background-color 0.3s;
+    }
+    .task-item:last-child {
+        border-bottom: none;
+    }
+    .task-item:hover {
+        background: #f7fafc;
+    }
+    .task-checkbox {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        margin-right: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .task-checkbox.completed {
+        background: #48bb78;
+        color: white;
+    }
+    .task-checkbox.pending {
+        border: 2px solid #cbd5e0;
+    }
+    .task-content {
+        flex-grow: 1;
+    }
+    .task-title {
+        color: #2d3748;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+    .task-description {
+        color: #718096;
+        font-size: 0.9em;
+    }
+    .task-action {
+        margin-left: 20px;
+    }
+    .btn-complete {
+        background: #48bb78;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 0.9em;
+        transition: background-color 0.3s;
+    }
+    .btn-complete:hover {
+        background: #38a169;
+    }
+    .btn-view {
+        background: #4299e1;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 0.9em;
+        transition: background-color 0.3s;
+    }
+    .btn-view:hover {
+        background: #3182ce;
+    }
+
+    /* Next Task Callout */
+    .next-task {
+        background: #ebf8ff;
+        border-left: 4px solid #4299e1;
+        padding: 20px;
+        border-radius: 0 10px 10px 0;
+        margin-bottom: 40px;
+    }
+    .next-task h3 {
+        color: #2c5282;
+        margin-bottom: 10px;
+    }
+    .next-task p {
+        color: #4a5568;
+        margin-bottom: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="setup-container">
+    <div class="setup-header">
+        <h1>Company Setup Checklist</h1>
+        <p>Complete these tasks to get your company up and running</p>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-text">Setup Progress: {{ completion_percentage|floatformat:0 }}% Complete</div>
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+    </div>
+
+    {% if next_task %}
+    <!-- Next Task Callout -->
+    <div class="next-task">
+        <h3>Next Task: {{ next_task.name }}</h3>
+        <p>{{ next_task.description }}</p>
+        <a href="{% url 'setup-task-detail' next_task.id %}" class="btn-view">Get Started →</a>
+    </div>
+    {% endif %}
+
+    <!-- Required Tasks -->
+    <div class="task-section">
+        <h2>Required Tasks <span class="badge badge-required">Required</span></h2>
+        <div class="task-list">
+            {% for task in required_tasks %}
+            <div class="task-item">
+                <div class="task-checkbox {% if task.id in completed_task_ids %}completed{% else %}pending{% endif %}">
+                    {% if task.id in completed_task_ids %}
+                    <i class="fas fa-check"></i>
+                    {% endif %}
+                </div>
+                <div class="task-content">
+                    <div class="task-title">{{ task.name }}</div>
+                    <div class="task-description">{{ task.description }}</div>
+                </div>
+                <div class="task-action">
+                    {% if task.id in completed_task_ids %}
+                        <a href="{% url 'setup-task-detail' task.id %}" class="btn-view">View Details</a>
+                    {% else %}
+                        <a href="{% url 'setup-task-detail' task.id %}" class="btn-complete">Complete Task</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recommended Tasks -->
+    <div class="task-section">
+        <h2>Recommended Tasks <span class="badge badge-recommended">Recommended</span></h2>
+        <div class="task-list">
+            {% for task in recommended_tasks %}
+            <div class="task-item">
+                <div class="task-checkbox {% if task.id in completed_task_ids %}completed{% else %}pending{% endif %}">
+                    {% if task.id in completed_task_ids %}
+                    <i class="fas fa-check"></i>
+                    {% endif %}
+                </div>
+                <div class="task-content">
+                    <div class="task-title">{{ task.name }}</div>
+                    <div class="task-description">{{ task.description }}</div>
+                </div>
+                <div class="task-action">
+                    {% if task.id in completed_task_ids %}
+                        <a href="{% url 'setup-task-detail' task.id %}" class="btn-view">View Details</a>
+                    {% else %}
+                        <a href="{% url 'setup-task-detail' task.id %}" class="btn-complete">Complete Task</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Optional Tasks -->
+    <div class="task-section">
+        <h2>Optional Tasks <span class="badge badge-optional">Optional</span></h2>
+        <div class="task-list">
+            {% for task in optional_tasks %}
+            <div class="task-item">
+                <div class="task-checkbox {% if task.id in completed_task_ids %}completed{% else %}pending{% endif %}">
+                    {% if task.id in completed_task_ids %}
+                    <i class="fas fa-check"></i>
+                    {% endif %}
+                </div>
+                <div class="task-content">
+                    <div class="task-title">{{ task.name }}</div>
+                    <div class="task-description">{{ task.description }}</div>
+                </div>
+                <div class="task-action">
+                    {% if task.id in completed_task_ids %}
+                        <a href="{% url 'setup-task-detail' task.id %}" class="btn-view">View Details</a>
+                    {% else %}
+                        <a href="{% url 'setup-task-detail' task.id %}" class="btn-complete">Complete Task</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

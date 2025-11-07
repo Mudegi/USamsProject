@@ -1,0 +1,43 @@
+{% for customer in customers %}
+<tr>
+    <td data-label="Name">
+        <a href="{% url 'customer-detail' customer.id %}">{{ customer.name }}</a>
+    </td>
+    <td data-label="Contact Info">{{ customer.contact_info }}</td>
+    <td data-label="Watchlist Status">
+        {% if customer.is_on_watch_list %}
+            <span class="status-on-watchlist">On Watchlist</span>
+        {% else %}
+            <span class="status-clear">Clear</span>
+        {% endif %}
+    </td>
+    <td data-label="Actions">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="{% url 'edit-customer' customer.id %}" style="padding: 4px 8px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Edit</a>
+            <a href="{% url 'delete-customer' customer.id %}" style="padding: 4px 8px; background: #dc3545; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Delete</a>
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="4">No customers found.</td>
+</tr>
+{% endfor %}
+
+{% if customers %} {# Only show pagination if there are items #}
+<tr hx-boost="true"><td colspan="4"> 
+    <div class="pagination" style="margin-top: 20px;">
+        <span class="step-links">
+            {% if customers.has_previous %}
+                <a href="?page=1&sort={{ current_sort }}&q={{ search_query }}">&laquo; first</a>
+                <a href="?page={{ customers.previous_page_number }}&sort={{ current_sort }}&q={{ search_query }}">previous</a>
+            {% endif %}
+            <span class="current">Page {{ customers.number }} of {{ customers.paginator.num_pages }}.</span>
+            {% if customers.has_next %}
+                <a href="?page={{ customers.next_page_number }}&sort={{ current_sort }}&q={{ search_query }}">next</a>
+                <a href="?page={{ customers.paginator.num_pages }}&sort={{ current_sort }}&q={{ search_query }}">last &raquo;</a>
+            {% endif %}
+        </span>
+    </div>
+</td></tr>
+{% endif %}

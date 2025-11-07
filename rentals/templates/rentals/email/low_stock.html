@@ -1,0 +1,18 @@
+{% extends 'rentals/email/base_email.html' %}
+
+{% block content %}
+<h2 style="color: #ff9800; margin-top: 0;">⚠️ Low Stock Alert</h2>
+
+<p>{{ notification.message|safe }}</p>
+
+<div class="highlight">
+    <p style="margin: 0;"><strong>Action Required:</strong> Please restock this item soon to avoid running out.</p>
+</div>
+
+{% if notification.action_url %}
+<div style="text-align: center;">
+    <a href="{{ site_url }}{{ notification.action_url }}" class="button">View Item Details</a>
+</div>
+{% endif %}
+{% endblock %}
+

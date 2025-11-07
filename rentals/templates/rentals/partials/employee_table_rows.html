@@ -1,0 +1,50 @@
+{% for employee in employees %}
+<tr>
+    <td data-label="Name">{{ employee.name }}</td>
+    <td data-label="Role">{{ employee.role|default:"No role assigned" }}</td>
+    <td data-label="Sites">
+        {% with primary_site=employee.get_primary_site %}
+        {% if primary_site %}
+            <strong>{{ primary_site.name }}</strong>
+            {% with other_sites=employee.get_all_sites %}
+                {% if other_sites.count > 1 %}
+                    <div style="font-size: 0.8em; color: #666;">
+                        Also assigned to:
+                        {% for site in other_sites %}
+                            {% if site != primary_site %}
+                                {{ site.name }}{% if not forloop.last %}, {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        {% else %}
+            <button onclick="assignSite('{{ employee.id }}')" class="btn btn-sm btn-primary">
+                Assign to Site
+            </button>
+        {% endif %}
+        {% endwith %}
+    </td>
+    <td data-label="Pay Structure">{{ employee.pay_structure }}</td>
+    <td data-label="Pay Rate">${{ employee.pay_rate|floatformat:2 }}</td>
+    <td data-label="Billing Rate">${{ employee.billing_rate_to_client|floatformat:2 }}</td>
+    <td data-label="Availability">
+        {% if employee.is_available %}
+            <span style="color: green;">Available</span>
+        {% else %}
+            <span style="color: red;">Unavailable</span>
+            <div style="font-size: 0.8em; color: #666;">
+                {% for assignment in employee.current_assignments %}
+                    {{ assignment.function.name }} ({{ assignment.role.name }}){% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </td>
+    <td data-label="Actions">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="{% url 'edit-employee' employee.id %}" style="padding: 4px 8px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Edit</a>
+            <a href="{% url 'delete-employee' employee.id %}" style="padding: 4px 8px; background: #dc3545; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Delete</a>
+        </div>
+    </td>
+</tr>
+{% endfor %}

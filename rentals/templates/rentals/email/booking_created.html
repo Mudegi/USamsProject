@@ -1,0 +1,37 @@
+{% extends 'rentals/email/base_email.html' %}
+
+{% block content %}
+<h2 style="color: #333; margin-top: 0;">Booking Confirmation</h2>
+
+{% if booking %}
+<p>Hello {% if customer %}{{ customer.name }}{% else %}Customer{% endif %},</p>
+
+<p>Your booking has been confirmed!</p>
+
+<div class="highlight">
+    <strong>Booking Number:</strong> {{ booking.booking_number }}<br>
+    <strong>Scheduled Pickup:</strong> {{ booking.scheduled_pickup_date|date:"F d, Y" }}<br>
+    <strong>Scheduled Return:</strong> {{ booking.scheduled_return_date|date:"F d, Y" }}<br>
+    {% if booking.deposit_amount %}
+    <strong>Deposit Amount:</strong> ${{ booking.deposit_amount|floatformat:2 }}<br>
+    {% endif %}
+    {% if booking.estimated_total_cost %}
+    <strong>Estimated Total:</strong> ${{ booking.estimated_total_cost|floatformat:2 }}<br>
+    {% endif %}
+</div>
+
+<p>Please arrive on time for pickup. If you have any questions or need to make changes, please contact us.</p>
+
+<div style="text-align: center;">
+    <a href="{{ site_url }}/bookings/{{ booking.id }}/" class="button">View Booking Details</a>
+</div>
+{% else %}
+<p>{{ notification.message|safe }}</p>
+{% if notification.action_url %}
+<div style="text-align: center;">
+    <a href="{{ site_url }}{{ notification.action_url }}" class="button">View Details</a>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
+

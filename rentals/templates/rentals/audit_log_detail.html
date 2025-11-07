@@ -1,0 +1,228 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Audit Log Detail{% endblock %}
+
+{% block content %}
+<h1>Audit Log Detail</h1>
+
+<div class="card" style="max-width: 800px; margin: 20px 0;">
+    <div class="card-header">
+        <h2>Log Entry #{{ audit_log.id }}</h2>
+    </div>
+    
+    <div class="card-body">
+        <table class="detail-table">
+            <tr>
+                <th>Timestamp</th>
+                <td>{{ audit_log.timestamp|date:"Y-m-d H:i:s" }}</td>
+            </tr>
+            <tr>
+                <th>User</th>
+                <td>{{ audit_log.username|default:"System" }}{% if audit_log.user %} ({{ audit_log.user.email }}){% endif %}</td>
+            </tr>
+            <tr>
+                <th>Action</th>
+                <td>
+                    <span class="action-badge action-{{ audit_log.action }}">
+                        {{ audit_log.get_action_display }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <th>Model</th>
+                <td>{{ audit_log.model_name }}</td>
+            </tr>
+            <tr>
+                <th>Object</th>
+                <td>{{ audit_log.object_repr }}</td>
+            </tr>
+            {% if audit_log.object_id %}
+            <tr>
+                <th>Object ID</th>
+                <td>{{ audit_log.object_id }}</td>
+            </tr>
+            {% endif %}
+            {% if audit_log.company %}
+            <tr>
+                <th>Company</th>
+                <td>{{ audit_log.company.name }}</td>
+            </tr>
+            {% endif %}
+            {% if audit_log.ip_address %}
+            <tr>
+                <th>IP Address</th>
+                <td>{{ audit_log.ip_address }}</td>
+            </tr>
+            {% endif %}
+            {% if audit_log.user_agent %}
+            <tr>
+                <th>User Agent</th>
+                <td>{{ audit_log.user_agent }}</td>
+            </tr>
+            {% endif %}
+            {% if audit_log.additional_info %}
+            <tr>
+                <th>Additional Info</th>
+                <td>{{ audit_log.additional_info }}</td>
+            </tr>
+            {% endif %}
+        </table>
+        
+        {% if audit_log.changes %}
+        <div style="margin-top: 30px;">
+            <h3>Field Changes</h3>
+            <table class="changes-table">
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Old Value</th>
+                        <th>New Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for field, change_data in audit_log.changes.items %}
+                    <tr>
+                        <td><strong>{{ field }}</strong></td>
+                        <td>
+                            <span style="color: #dc3545;">{{ change_data.old|default:"N/A" }}</span>
+                        </td>
+                        <td>
+                            <span style="color: #28a745;">{{ change_data.new|default:"N/A" }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 4px;">
+            <p style="color: #666; margin: 0;">No field changes recorded for this action.</p>
+        </div>
+        {% endif %}
+        
+        {% if audit_log.object_id %}
+        <div style="margin-top: 30px;">
+            <a href="{% url 'audit-log-for-object' audit_log.model_name audit_log.object_id %}" class="btn-primary">
+                View All Changes for This Object
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'audit-log-list' %}" class="btn-secondary">Back to Audit Logs</a>
+</div>
+
+<style>
+.card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.detail-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.detail-table th {
+    text-align: left;
+    padding: 12px;
+    background: #f8f9fa;
+    width: 200px;
+    font-weight: 600;
+    color: #555;
+}
+
+.detail-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.changes-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.changes-table th {
+    background: #34495e;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.changes-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.action-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.action-create {
+    background: #d4edda;
+    color: #155724;
+}
+
+.action-update {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.action-delete {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.action-view {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.btn-primary, .btn-secondary {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: #3498db;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #2980b9;
+}
+
+.btn-secondary {
+    background: #95a5a6;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #7f8c8d;
+}
+</style>
+
+{% endblock %}
+

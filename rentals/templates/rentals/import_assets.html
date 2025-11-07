@@ -1,0 +1,35 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Import Serialized Assets{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: auto; background: #fff; padding: 20px;">
+    <a href="{% url 'asset-list' %}">&larr; Back to Asset List</a>
+    <h1>Import Serialized Assets</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p style="padding: 10px; border-radius: 4px; color: {% if message.tags == 'error' %}#721c24{% elif message.tags == 'success' %}#155724{% else %}#0c5460{% endif %}; background-color: {% if message.tags == 'error' %}#f8d7da{% elif message.tags == 'success' %}#d4edda{% else %}#d1ecf1{% endif %}; border: 1px solid {% if message.tags == 'error' %}#f5c6cb{% elif message.tags == 'success' %}#c3e6cb{% else %}#bee5eb{% endif %};">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <p>Upload a CSV or Excel file (.csv, .xls, .xlsx) with columns (first row is header):</p>
+    <ul>
+        <li><strong>Name</strong> (Required, Text - e.g., Power Drill)</li>
+        <li><strong>Asset Type</strong> (Required, Text - e.g., Tool)</li>
+        <li><strong>Serial Number</strong> (Required, Text/Number - Must be unique for your company)</li>
+        <li>Replacement Cost (Optional, Number e.g., 150000.00, defaults to 0)</li>
+    </ul>
+     <p><strong>Note:</strong> If an asset with the same 'Serial Number' already exists for your company, its Name, Type, and Cost will be updated.</p>
+
+    <form method="POST" enctype="multipart/form-data"> {# enctype is crucial #}
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label for="asset_file" style="font-weight: bold;">Select File:</label><br>
+            <input type="file" id="asset_file" name="asset_file" accept=".csv, .xls, .xlsx" required>
+        </div>
+        <button type="submit" style="background-color: #28a745; color: white; padding: 10px 15px; border:none;">Upload and Import</button>
+    </form>
+</div>
+{% endblock %}

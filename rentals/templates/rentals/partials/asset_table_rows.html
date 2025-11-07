@@ -1,0 +1,56 @@
+{% for asset in assets %}
+<tr>
+    <td data-label="ID">{{ asset.id }}</td>
+    <td data-label="Name">{{ asset.name }}</td>
+    <td data-label="Serial Number">{{ asset.serial_number }}</td>
+    <td data-label="Status">
+        <div>
+            <span class="status-{{ asset.status|lower }}">{{ asset.status }}</span>
+            {% if function_bookings %}
+                {% for booking in function_bookings %}
+                    {% if booking.asset_id == asset.id %}
+                    <div style="margin-top: 6px; font-size: 12px; color: #667eea;">
+                        📅 Booked: {{ booking.function_name }} ({{ booking.function_date|date:"M d" }})
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        </div>
+    </td>
+    <td data-label="Actions">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="{% url 'asset-detail' asset.id %}" style="padding: 4px 8px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">View</a>
+            <a href="{% url 'edit-asset' asset.id %}" style="padding: 4px 8px; background: #17a2b8; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Edit</a>
+            {% if asset.status == 'Available' %}
+                <a href="{% url 'asset-dispatch' asset.id %}" style="padding: 4px 8px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Dispatch</a>
+            {% elif asset.status == 'Rented' %}
+                {% if active_dispatch_ids and asset.id in active_dispatch_ids %}
+                    <a href="{% url 'asset-return' asset.id %}" style="padding: 4px 8px; background: #ffc107; color: #333; text-decoration: none; border-radius: 4px; font-size: 12px;">Return</a>
+                {% endif %}
+            {% elif asset.status == 'Maintenance' %}
+                <a href="{% url 'asset-available' asset.id %}" style="padding: 4px 8px; background: #17a2b8; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Available</a>
+            {% endif %}
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="5">No assets found matching your query.</td>
+</tr>
+{% endfor %}
+
+<tr hx-boost="true"><td colspan="5"> 
+    <div class="pagination" style="margin-top: 20px;">
+        <span class="step-links">
+            {% if assets.has_previous %}
+                <a href="?page=1&sort={{ current_sort }}&q={{ search_query }}">&laquo; first</a>
+                <a href="?page={{ assets.previous_page_number }}&sort={{ current_sort }}&q={{ search_query }}">previous</a>
+            {% endif %}
+            <span class="current">Page {{ assets.number }} of {{ assets.paginator.num_pages }}.</span>
+            {% if assets.has_next %}
+                <a href="?page={{ assets.next_page_number }}&sort={{ current_sort }}&q={{ search_query }}">next</a>
+                <a href="?page={{ assets.paginator.num_pages }}&sort={{ current_sort }}&q={{ search_query }}">last &raquo;</a>
+            {% endif %}
+        </span>
+    </div>
+</td></tr>

@@ -1,0 +1,46 @@
+{% for order in orders %}
+<tr>
+    <td data-label="Order #">{{ order.company_order_number }}</td>
+    <td data-label="Customer">{{ order.customer.name }}</td>
+    <td data-label="Checkout Date">{{ order.checkout_date|date:"Y-m-d" }}</td>
+    <td data-label="Expected Return">{{ order.expected_return_date }}</td>
+    <td data-label="Actions">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="{% url 'order-invoice' order.id %}?preview=true" target="_blank" style="padding: 4px 8px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Preview</a>
+            <a href="{% url 'order-invoice' order.id %}" style="padding: 4px 8px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Download</a>
+            {% if order.actual_return_date %}
+                <span style="padding: 4px 8px; background: #28a745; color: white; border-radius: 4px; font-size: 12px;">Returned</span>
+                {% if not order.is_fully_reconciled %}
+                    <span style="padding: 4px 8px; background: #ffc107; color: #333; border-radius: 4px; font-size: 12px;">Pending</span>
+                {% endif %}
+            {% elif order.is_finalized %}
+                <a href="{% url 'return-order-items' order.id %}" style="padding: 4px 8px; background: #17a2b8; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Return</a>
+            {% else %}
+                <span style="padding: 4px 8px; background: #6c757d; color: white; border-radius: 4px; font-size: 12px;">Draft</span>
+            {% endif %}
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="5" style="text-align: center; padding: 40px;">No rental orders found.</td>
+</tr>
+{% endfor %}
+
+{% if orders %} {# Only show pagination if there are items #}
+<tr hx-boost="true"><td colspan="5">
+    <div class="pagination" style="margin-top: 20px;">
+        <span class="step-links">
+            {% if orders.has_previous %}
+                <a href="?page=1&sort={{ current_sort }}&q={{ search_query }}">&laquo; first</a>
+                <a href="?page={{ orders.previous_page_number }}&sort={{ current_sort }}&q={{ search_query }}">previous</a>
+            {% endif %}
+            <span class="current">Page {{ orders.number }} of {{ orders.paginator.num_pages }}.</span>
+            {% if orders.has_next %}
+                <a href="?page={{ orders.next_page_number }}&sort={{ current_sort }}&q={{ search_query }}">next</a>
+                <a href="?page={{ orders.paginator.num_pages }}&sort={{ current_sort }}&q={{ search_query }}">last &raquo;</a>
+            {% endif %}
+        </span>
+    </div>
+</td></tr>
+{% endif %}

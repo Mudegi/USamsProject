@@ -1,0 +1,15 @@
+{% comment %}
+Django messages display with toast integration
+This will be automatically converted to toasts by toast.js
+{% endcomment %}
+
+{% if messages %}
+<div class="messages" style="display: none;">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} message">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+

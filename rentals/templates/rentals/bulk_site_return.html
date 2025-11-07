@@ -1,0 +1,47 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Bulk Site Return{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: auto; background: #fff; padding: 20px;">
+    <h1>Bulk Site Return</h1>
+    
+    <form method="GET" style="margin-bottom: 20px;">
+        <label for="site" style="font-weight: bold; display: block; margin-bottom: 5px;">Select a Site to process returns:</label>
+        <select id="site" name="site" onchange="this.form.submit()" style="width: 100%; padding: 8px;">
+            <option value="">-- Select Site --</option>
+            {% for site in sites %}
+                <option value="{{ site.id }}" {% if selected_site.id == site.id %}selected{% endif %}>
+                    {{ site.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if selected_site %}
+        <hr>
+        <h2>Items dispatched to {{ selected_site.name }}</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="site_id" value="{{ selected_site.id }}">
+            
+            {% for asset in assets_to_return %}
+            <div style="border: 1px solid #ccc; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                <label style="font-weight: bold;">
+                    {{ asset.name }} ({{ asset.serial_number }})
+                </label>
+                <input type="text" name="condition_in_{{ asset.id }}" placeholder="Enter condition if returned (e.g., Good, Damaged)..." style="width: 100%; padding: 8px; box-sizing: border-box; margin-top: 5px;">
+                <label style="margin-top: 10px; display: block;">
+                    <input type="checkbox" name="lost_asset_ids" value="{{ asset.id }}"> Mark as Lost from Site
+                </label>
+            </div>
+            {% empty %}
+                <p>This site has no assets currently dispatched.</p>
+            {% endfor %}
+            
+            {% if assets_to_return %}
+            <button type="submit" style="background-color: #dc3545; color: white; padding: 10px 15px; border: none; cursor: pointer; font-size: 16px;">Process Site Returns</button>
+            {% endif %}
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

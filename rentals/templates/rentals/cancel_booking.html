@@ -1,0 +1,41 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Cancel Booking{% endblock %}
+
+{% block content %}
+<h1>Cancel Booking {{ booking.booking_number }}</h1>
+
+<div style="padding: 20px; background: #f8d7da; border: 1px solid #dc3545; border-radius: 5px; margin-bottom: 20px;">
+    <strong>Warning:</strong> This will cancel the booking. This action cannot be undone.
+</div>
+
+<h3>Booking Details</h3>
+<p><strong>Booking Number:</strong> {{ booking.booking_number }}</p>
+<p><strong>Customer/Function:</strong> 
+    {% if booking.booking_type == 'customer' %}
+        {{ booking.customer.name }}
+    {% else %}
+        {{ booking.function.name }}
+    {% endif %}
+</p>
+<p><strong>Status:</strong> {{ booking.get_status_display }}</p>
+<p><strong>Pickup Date:</strong> {{ booking.scheduled_pickup_date }}</p>
+<p><strong>Deposit Amount:</strong> ${{ booking.deposit_amount|floatformat:2 }}</p>
+<p><strong>Deposit Paid:</strong> {% if booking.deposit_paid %}Yes{% else %}No{% endif %}</p>
+
+{% if booking.deposit_paid %}
+<div style="padding: 15px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 5px; margin: 20px 0;">
+    <strong>Note:</strong> A deposit has been paid for this booking. You may need to process a refund.
+</div>
+{% endif %}
+
+<form method="post" style="margin-top: 30px;">
+    {% csrf_token %}
+    <button type="submit" style="padding: 10px 20px; background-color: #dc3545; color: white; border: none; cursor: pointer; border-radius: 5px;">
+        Confirm Cancellation
+    </button>
+    <a href="{% url 'booking-detail' booking.id %}" style="padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">
+        Cancel
+    </a>
+</form>
+{% endblock %}
+

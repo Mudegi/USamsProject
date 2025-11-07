@@ -1,0 +1,103 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Notification Preferences{% endblock %}
+
+{% block content %}
+<h1>Notification Preferences</h1>
+<p class="subtitle">Manage how and when you receive notifications</p>
+
+<form method="post" style="max-width: 800px;">
+    {% csrf_token %}
+    
+    <div class="card" style="margin-bottom: 20px;">
+        <h2 style="margin-top: 0;">Email Notifications</h2>
+        <p style="color: #666; margin-bottom: 20px;">Choose which notifications you want to receive via email.</p>
+        
+        <div style="display: grid; gap: 15px;">
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_booking_created" {% if preferences.email_booking_created %}checked{% endif %}>
+                <span>Booking Created</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_booking_reminder" {% if preferences.email_booking_reminder %}checked{% endif %}>
+                <span>Booking Reminders</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_payment_received" {% if preferences.email_payment_received %}checked{% endif %}>
+                <span>Payment Received</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_payment_reminder" {% if preferences.email_payment_reminder %}checked{% endif %}>
+                <span>Payment Reminders</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_low_stock" {% if preferences.email_low_stock %}checked{% endif %}>
+                <span>Low Stock Alerts</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_overdue_rental" {% if preferences.email_overdue_rental %}checked{% endif %}>
+                <span>Overdue Rentals</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_overdue_payment" {% if preferences.email_overdue_payment %}checked{% endif %}>
+                <span>Overdue Payments</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_function_reminder" {% if preferences.email_function_reminder %}checked{% endif %}>
+                <span>Function Reminders</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="email_system_alerts" {% if preferences.email_system_alerts %}checked{% endif %}>
+                <span>System Alerts</span>
+            </label>
+        </div>
+    </div>
+    
+    <div class="card" style="margin-bottom: 20px;">
+        <h2 style="margin-top: 0;">In-App Notifications</h2>
+        <label style="display: flex; align-items: center; gap: 10px;">
+            <input type="checkbox" name="in_app_enabled" {% if preferences.in_app_enabled %}checked{% endif %}>
+            <span>Enable in-app notifications</span>
+        </label>
+    </div>
+    
+    <div class="card" style="margin-bottom: 20px;">
+        <h2 style="margin-top: 0;">Email Digests</h2>
+        <p style="color: #666; margin-bottom: 20px;">Receive a summary of notifications instead of individual emails.</p>
+        
+        <label style="display: flex; align-items: center; gap: 10px;">
+            <input type="checkbox" name="daily_digest" {% if preferences.daily_digest %}checked{% endif %}>
+            <span>Daily Digest</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+            <input type="checkbox" name="weekly_digest" {% if preferences.weekly_digest %}checked{% endif %}>
+            <span>Weekly Digest</span>
+        </label>
+    </div>
+    
+    <button type="submit" class="btn-primary" style="padding: 12px 24px; background: #3498db; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
+        Save Preferences
+    </button>
+</form>
+
+<style>
+.card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+label {
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 4px;
+}
+
+label:hover {
+    background: #f8f9fa;
+}
+</style>
+
+{% endblock %}
+

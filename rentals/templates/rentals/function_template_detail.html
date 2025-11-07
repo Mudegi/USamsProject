@@ -1,0 +1,134 @@
+{% extends 'rentals/base.html' %}
+{% block title %}{{ template.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'function-template-list' %}" class="back-link">
+        ← Back to Templates
+    </a>
+    
+    <div class="page-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 class="page-title">
+                    <span>📋</span> {{ template.name }}
+                </h1>
+                {% if template.description %}
+                    <p style="color: #6c757d; margin-top: 10px;">{{ template.description }}</p>
+                {% endif %}
+            </div>
+            <a href="{% url 'function-create-from-template' template.id %}" class="btn btn-primary">
+                <span>🚀</span> Use This Template
+            </a>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div>
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>📦</span> Template Items
+                    </h2>
+                    <a href="{% url 'function-template-add-item' template.id %}" class="btn btn-primary">
+                        <span>➕</span> Add Item
+                    </a>
+                </div>
+                <div class="section-content">
+                    {% if template_items %}
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f8f9fa;">
+                                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Type</th>
+                                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Item/Asset</th>
+                                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Quantity</th>
+                                    <th style="padding: 12px; text-align: left; border-bottom: 2px solid #dee2e6;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in template_items %}
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 12px;">
+                                        {% if item.item_type == 'item' %}
+                                            <span style="background: #f39c12; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">📦 Item</span>
+                                        {% else %}
+                                            <span style="background: #3498db; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">🔧 Asset</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding: 12px; font-weight: 500;">
+                                        {{ item.item.name|default:item.asset.name }}
+                                    </td>
+                                    <td style="padding: 12px;">
+                                        {{ item.quantity }}
+                                    </td>
+                                    <td style="padding: 12px;">
+                                        <form method="POST" action="{% url 'function-template-delete-item' template.id item.id %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" onclick="return confirm('Remove this item from the template?')" 
+                                                    style="background: #dc3545; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p style="color: #6c757d; text-align: center; padding: 20px;">No items in this template yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">Template Info</h2>
+                </div>
+                <div class="section-content">
+                    <div class="info-grid">
+                        {% if template.default_location %}
+                        <div class="info-item">
+                            <div class="info-label">Default Location</div>
+                            <div class="info-value">{{ template.default_location }}</div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if template.default_time %}
+                        <div class="info-item">
+                            <div class="info-label">Default Time</div>
+                            <div class="info-value">{{ template.default_time|time:"g:i A" }}</div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="info-item">
+                            <div class="info-label">Items Count</div>
+                            <div class="info-value">{{ template.template_items.count }}</div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">Status</div>
+                            <div class="info-value">
+                                {% if template.is_active %}
+                                    <span style="color: #28a745;">Active</span>
+                                {% else %}
+                                    <span style="color: #dc3545;">Inactive</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if template.default_notes %}
+                    <div style="margin-top: 20px;">
+                        <div class="info-label">Default Notes</div>
+                        <div style="white-space: pre-wrap; color: #495057; font-size: 14px; margin-top: 5px;">{{ template.default_notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

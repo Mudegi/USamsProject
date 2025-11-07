@@ -1,0 +1,545 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Return Asset{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .return-container {
+        max-width: 900px;
+        margin: 30px auto;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    .return-header {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .asset-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .info-item {
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #f5576c;
+    }
+    
+    .info-label {
+        font-size: 12px;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .info-value {
+        font-size: 18px;
+        font-weight: bold;
+        color: #212529;
+    }
+    
+    .dispatch-info {
+        background: #fff3cd;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        border-left: 4px solid #ffc107;
+    }
+    
+    .dispatch-info.late {
+        background: #f8d7da;
+        border-left-color: #dc3545;
+    }
+    
+    .dispatch-info-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #495057;
+        margin-bottom: 15px;
+    }
+    
+    .dispatch-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 10px;
+    }
+    
+    .dispatch-item {
+        padding: 10px;
+        background: white;
+        border-radius: 6px;
+    }
+    
+    .dispatch-label {
+        font-size: 12px;
+        color: #6c757d;
+        margin-bottom: 5px;
+    }
+    
+    .dispatch-value {
+        font-weight: 600;
+        color: #212529;
+    }
+    
+    .late-warning {
+        background: #dc3545;
+        color: white;
+        padding: 12px;
+        border-radius: 6px;
+        margin-top: 10px;
+        font-weight: 600;
+        text-align: center;
+    }
+    
+    .return-form {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .form-section {
+        margin-bottom: 30px;
+        padding-bottom: 25px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    
+    .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #495057;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title::before {
+        content: '';
+        width: 4px;
+        height: 24px;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        border-radius: 2px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #495057;
+        font-size: 14px;
+    }
+    
+    .required {
+        color: #dc3545;
+    }
+    
+    .form-input, .form-textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-input:focus, .form-textarea:focus {
+        outline: none;
+        border-color: #f5576c;
+        box-shadow: 0 0 0 3px rgba(245, 87, 108, 0.1);
+    }
+    
+    .date-comparison {
+        margin-top: 10px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+    
+    .date-comparison.on-time {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .date-comparison.late {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .watchlist-notice {
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 15px;
+        font-size: 14px;
+        color: #856404;
+    }
+    
+    .btn-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        justify-content: flex-end;
+    }
+    
+    .btn {
+        padding: 14px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    
+    .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        opacity: 0.9;
+    }
+    
+    .back-link:hover {
+        opacity: 1;
+        text-decoration: underline;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .status-rented {
+        background: #fff3cd;
+        color: #856404;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="return-container">
+    <a href="{% url 'asset-list' %}" class="back-link">← Back to Assets</a>
+    
+    <div class="return-header">
+        <h1 style="margin: 0 0 10px 0; color: #212529; font-size: 28px;">📥 Return Asset</h1>
+        <div class="asset-info">
+            <div class="info-item">
+                <div class="info-label">Asset Name</div>
+                <div class="info-value">{{ asset.name }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Serial Number</div>
+                <div class="info-value">{{ asset.serial_number }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Asset Type</div>
+                <div class="info-value">{{ asset.asset_type }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Current Status</div>
+                <div class="info-value">
+                    <span class="status-badge status-rented">{{ asset.status }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if log_entry %}
+    <div class="dispatch-info {% if is_late %}late{% endif %}">
+        <div class="dispatch-info-title">
+            📋 Dispatch Information
+        </div>
+        <div class="dispatch-details">
+            <div class="dispatch-item">
+                <div class="dispatch-label">Dispatched To</div>
+                <div class="dispatch-value">
+                    {% if dispatch_type == 'customer' %}
+                        👤 Customer: {{ destination }}
+                    {% else %}
+                        📍 Site: {{ destination }}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="dispatch-item">
+                <div class="dispatch-label">Expected Return Date</div>
+                <div class="dispatch-value">{{ log_entry.expected_return_date|date:"M d, Y" }}</div>
+            </div>
+            <div class="dispatch-item">
+                <div class="dispatch-label">Dispatch Date</div>
+                <div class="dispatch-value">{{ log_entry.dispatch_date|date:"M d, Y" }}</div>
+            </div>
+            <div class="dispatch-item">
+                <div class="dispatch-label">Condition (On Dispatch)</div>
+                <div class="dispatch-value">{{ log_entry.condition_out }}</div>
+            </div>
+        </div>
+        {% if is_late %}
+        <div class="late-warning">
+            ⚠️ Return is {{ days_late }} day(s) late!
+            {% if dispatch_type == 'customer' %}
+                Customer will be added to watchlist upon return.
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; margin-bottom: 25px;">
+        ⚠️ No active dispatch found for this asset. Cannot process return.
+    </div>
+    {% endif %}
+
+    {% if log_entry %}
+    <div class="return-form">
+        <form method="POST" id="return-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <div class="section-title">Return Details</div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="return_date">
+                        📅 Return Date <span class="required">*</span>
+                    </label>
+                    <input type="date" 
+                           id="return_date" 
+                           name="return_date" 
+                           class="form-input" 
+                           required>
+                    <div id="date-comparison" class="date-comparison" style="display: none;">
+                        <span id="comparison-text"></span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="condition_in">
+                        📝 Condition Notes (On Return) <span class="required">*</span>
+                    </label>
+                    <input type="text" 
+                           id="condition_in" 
+                           name="condition_in" 
+                           class="form-input" 
+                           placeholder="e.g., Good, Excellent, Minor scratches, Damage reported, Lost..."
+                           required>
+                    <small style="color: #6c757d; font-size: 12px; margin-top: 5px; display: block;">
+                        Enter "Lost" or "Damaged" if the asset is missing or broken
+                    </small>
+                </div>
+                
+                {% if dispatch_type == 'customer' %}
+                <div id="fee-calculation" style="display: none; margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #dc3545;">
+                    <h3 style="margin-top: 0; color: #dc3545;">💰 Fees to be Charged</h3>
+                    <div id="late-fee-display" style="display: none; margin-bottom: 15px; padding: 10px; background: white; border-radius: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>Late Return Fee:</strong>
+                                <div style="font-size: 12px; color: #6c757d;">Days late × Daily rental rate</div>
+                            </div>
+                            <div style="font-size: 20px; font-weight: bold; color: #dc3545;">
+                                $<span id="late-fee-amount">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="damage-fee-display" style="display: none; margin-bottom: 15px; padding: 10px; background: white; border-radius: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong>Damage/Lost Fee:</strong>
+                                <div style="font-size: 12px; color: #6c757d;">Replacement cost</div>
+                            </div>
+                            <div style="font-size: 20px; font-weight: bold; color: #dc3545;">
+                                ${{ asset.replacement_cost|floatformat:2 }}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="padding-top: 15px; border-top: 2px solid #dee2e6;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong style="font-size: 18px;">Total Fees:</strong>
+                            <div style="font-size: 24px; font-weight: bold; color: #dc3545;">
+                                $<span id="total-fees">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; padding: 12px; background: #fff3cd; border-radius: 6px; font-size: 13px; color: #856404;">
+                        ⚠️ <strong>Note:</strong> These fees will be recorded when the asset is returned. You can reconcile (collect payment) later from the customer detail page.
+                    </div>
+                </div>
+                <div class="watchlist-notice">
+                    ℹ️ <strong>Note:</strong> If the return date is later than the expected return date, a late fee will be calculated (days late × daily rental rate). If the asset is damaged or lost, a replacement fee will be charged.
+                </div>
+                {% else %}
+                <div class="watchlist-notice">
+                    ℹ️ <strong>Note:</strong> Return date will be recorded for site dispatch tracking.
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">
+                    ✅ Complete Return
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const returnDateInput = document.getElementById('return_date');
+    const comparisonDiv = document.getElementById('date-comparison');
+    const comparisonText = document.getElementById('comparison-text');
+    
+    {% if log_entry %}
+    const expectedDate = new Date('{{ log_entry.expected_return_date|date:"Y-m-d" }}');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    // Set default to today
+    returnDateInput.value = today.toISOString().split('T')[0];
+    
+    // Compare dates when return date changes
+    returnDateInput.addEventListener('change', function() {
+        const returnDate = new Date(this.value);
+        returnDate.setHours(0, 0, 0, 0);
+        
+        if (this.value) {
+            comparisonDiv.style.display = 'block';
+            
+            if (returnDate > expectedDate) {
+                const daysLate = Math.ceil((returnDate - expectedDate) / (1000 * 60 * 60 * 24));
+                comparisonDiv.className = 'date-comparison late';
+                comparisonText.innerHTML = `⚠️ Return is <strong>${daysLate} day(s) late</strong> (Expected: {{ log_entry.expected_return_date|date:"M d, Y" }})`;
+            } else if (returnDate < expectedDate) {
+                const daysEarly = Math.ceil((expectedDate - returnDate) / (1000 * 60 * 60 * 24));
+                comparisonDiv.className = 'date-comparison on-time';
+                comparisonText.innerHTML = `✅ Return is <strong>${daysEarly} day(s) early</strong> (Expected: {{ log_entry.expected_return_date|date:"M d, Y" }})`;
+            } else {
+                comparisonDiv.className = 'date-comparison on-time';
+                comparisonText.innerHTML = `✅ Return is <strong>on time</strong> (Expected: {{ log_entry.expected_return_date|date:"M d, Y" }})`;
+            }
+        } else {
+            comparisonDiv.style.display = 'none';
+        }
+        
+        // Update fee calculations for customer dispatches
+        {% if dispatch_type == 'customer' %}
+        updateFeeCalculation(returnDate, expectedDate);
+        {% endif %}
+    });
+    
+    // Update fee calculation based on condition and dates
+    {% if dispatch_type == 'customer' %}
+    const conditionInput = document.getElementById('condition_in');
+    const feeCalculationDiv = document.getElementById('fee-calculation');
+    const lateFeeDisplay = document.getElementById('late-fee-display');
+    const lateFeeAmount = document.getElementById('late-fee-amount');
+    const damageFeeDisplay = document.getElementById('damage-fee-display');
+    const totalFees = document.getElementById('total-fees');
+    const dailyRate = {{ asset.daily_rental_rate|default:0 }};
+    const replacementCost = {{ asset.replacement_cost|default:0 }};
+    
+    function updateFeeCalculation(returnDate, expectedDate) {
+        let hasFees = false;
+        let total = 0;
+        let lateFee = 0;
+        
+        // Calculate late fee
+        if (returnDate > expectedDate) {
+            const daysLate = Math.ceil((returnDate - expectedDate) / (1000 * 60 * 60 * 24));
+            lateFee = daysLate * dailyRate;
+            if (lateFee > 0) {
+                hasFees = true;
+                total += lateFee;
+                lateFeeDisplay.style.display = 'block';
+                lateFeeAmount.textContent = lateFee.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            } else {
+                lateFeeDisplay.style.display = 'none';
+            }
+        } else {
+            lateFeeDisplay.style.display = 'none';
+        }
+        
+        // Check for damage/lost
+        const conditionValue = conditionInput.value.toLowerCase();
+        const isDamagedOrLost = conditionValue.includes('damage') || conditionValue.includes('broken') || 
+                                conditionValue.includes('lost') || conditionValue.includes('missing');
+        
+        if (isDamagedOrLost && replacementCost > 0) {
+            hasFees = true;
+            total += replacementCost;
+            damageFeeDisplay.style.display = 'block';
+        } else {
+            damageFeeDisplay.style.display = 'none';
+        }
+        
+        // Show/hide fee calculation section
+        if (hasFees) {
+            feeCalculationDiv.style.display = 'block';
+            totalFees.textContent = total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        } else {
+            feeCalculationDiv.style.display = 'none';
+        }
+    }
+    
+    conditionInput.addEventListener('input', function() {
+        const returnDate = returnDateInput.value ? new Date(returnDateInput.value) : new Date();
+        returnDate.setHours(0, 0, 0, 0);
+        updateFeeCalculation(returnDate, expectedDate);
+    });
+    {% endif %}
+    
+    // Trigger on load
+    returnDateInput.dispatchEvent(new Event('change'));
+    {% endif %}
+});
+</script>
+{% endblock %}

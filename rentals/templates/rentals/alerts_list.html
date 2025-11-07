@@ -1,0 +1,68 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Active Alerts{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .alert-item { 
+        border-left: 5px solid; 
+        padding: 15px 20px; 
+        margin-bottom: 15px; 
+        background-color: #fff; /* White background */
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* Slightly stronger shadow */
+        border-radius: 4px; /* Rounded corners */
+        display: flex; /* Use flexbox for alignment */
+        justify-content: space-between; /* Push resolve link to the right */
+        align-items: center; /* Vertically center content */
+    }
+    /* Specific border and subtle background colors */
+    .alert-item.critical { border-color: #dc3545; background-color: #f8d7da; } /* Red */
+    .alert-item.warning { border-color: #ffc107; background-color: #fff3cd; } /* Yellow */
+    .alert-item.info { border-color: #17a2b8; background-color: #d1ecf1; }    /* Blue */
+    
+    .alert-content { /* Container for the text */
+        flex-grow: 1; /* Allow text to take up space */
+        margin-right: 20px; /* Add space before the link */
+    }
+    .alert-content p { 
+        margin: 5px 0; /* Add some vertical spacing */
+        line-height: 1.4; /* Improve readability */
+    }
+    .alert-meta { /* Style for level and date */
+        font-weight: bold;
+        font-size: 0.9em;
+        color: #555;
+    }
+    .resolve-link { 
+        color: #007bff; 
+        text-decoration: none;
+        font-weight: bold;
+        white-space: nowrap; /* Prevent link from wrapping */
+    }
+    .resolve-link:hover {
+        text-decoration: underline;
+    }
+    /* Add an emoji/icon hint based on level */
+    .alert-item.critical .alert-meta::before { content: "❗️ "; }
+    .alert-item.warning .alert-meta::before { content: "⚠️ "; }
+    .alert-item.info .alert-meta::before { content: "ℹ️ "; }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<h1>Active Alerts</h1>
+
+{% for alert in alerts %}
+    <div class="alert-item {{ alert.level|lower }}">
+        <div class="alert-content">
+            <p class="alert-meta">{{ alert.level }} - {{ alert.created_at|date:"Y-m-d H:i" }}</p>
+            <p>{{ alert.message }}</p>
+        </div>
+        <a href="{% url 'resolve-alert' alert.id %}" class="resolve-link">Mark as Resolved</a>
+    </div>
+{% empty %}
+    <p>No active alerts. Good job!</p>
+{% endfor %}
+
+{% endblock %}

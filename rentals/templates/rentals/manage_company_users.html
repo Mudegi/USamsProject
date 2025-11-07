@@ -1,0 +1,44 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Manage Company Users{% endblock %}
+
+{% block content %}
+<h1>Manage Your Company Users</h1>
+
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'add-company-user' %}" 
+       style="display: inline-block; background-color: #007bff; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; cursor: pointer;"
+       onmouseover="this.style.backgroundColor='#0056b3'" 
+       onmouseout="this.style.backgroundColor='#007bff'">
+        + Invite / Add New User
+    </a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Roles (Groups)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user_obj in company_users %}
+        <tr>
+            <td>{{ user_obj.username }} {% if user_obj == request.user %}(You){% endif %}</td>
+            <td>{{ user_obj.email|default:"--" }}</td>
+            <td>
+                {% for group in user_obj.groups.all %}
+                    {{ group.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    No Roles Assigned
+                {% endfor %}
+            </td>
+            <td>
+                <a href="{% url 'edit-user-roles' user_obj.id %}">Edit Roles</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

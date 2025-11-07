@@ -1,0 +1,145 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Edit Payroll Payment{% endblock %}
+
+{% block content %}
+<h1>Edit Payroll Payment</h1>
+
+<div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto;">
+    <form method="POST">
+        {% csrf_token %}
+        
+        <!-- Employee Display (Read-only) -->
+        <div style="margin-bottom: 20px; padding: 12px; background: #f8f9fa; border-radius: 6px;">
+            <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Employee</div>
+            <div style="font-size: 18px; font-weight: 500; color: #2c3e50;">
+                {{ payment.employee.name }} 
+                <span style="font-size: 14px; color: #6c757d; font-weight: normal;">
+                    (Rate: ${{ payment.employee.pay_rate|floatformat:2 }}/{{ payment.employee.get_pay_structure_display }})
+                </span>
+            </div>
+        </div>
+        
+        <!-- Payment Date -->
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payment Date *</label>
+            <input type="date" name="payment_date" value="{{ payment.payment_date|date:'Y-m-d' }}" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+        </div>
+        
+        <!-- Pay Period (Optional) -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #2c3e50;">Work Period (Optional)</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Period Start</label>
+                    <input type="date" name="pay_period_start" value="{% if payment.pay_period_start %}{{ payment.pay_period_start|date:'Y-m-d' }}{% endif %}" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Period End</label>
+                    <input type="date" name="pay_period_end" value="{% if payment.pay_period_end %}{{ payment.pay_period_end|date:'Y-m-d' }}{% endif %}" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payroll Period (Optional) -->
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payroll Period (Optional)</label>
+            <select name="payroll_period" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                <option value="">None</option>
+                {% for period in payroll_periods %}
+                <option value="{{ period.id }}" {% if payment.payroll_period_id == period.id %}selected{% endif %}>{{ period.period_name }} ({{ period.get_period_type_display }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Pay Calculation -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #e7f3ff; border-radius: 6px; border-left: 4px solid #007bff;">
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #2c3e50;">Pay Calculation</div>
+            <div style="display: grid; grid-template-columns: 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Gross Pay *</label>
+                    <input type="number" name="gross_pay" id="gross_pay" step="0.01" min="0" value="{{ payment.gross_pay }}" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;" oninput="calculateNetPay()">
+                    <small style="color: #6c757d; font-size: 12px; margin-top: 4px; display: block;">
+                        Employee rate: ${{ payment.employee.pay_rate|floatformat:2 }}/{{ payment.employee.get_pay_structure_display }}
+                    </small>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Tax Deduction</label>
+                        <input type="number" name="tax_deduction" step="0.01" min="0" value="{{ payment.tax_deduction }}" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;" oninput="calculateNetPay()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Other Deductions</label>
+                        <input type="number" name="other_deductions" step="0.01" min="0" value="{{ payment.other_deductions }}" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;" oninput="calculateNetPay()">
+                    </div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Deduction Notes</label>
+                    <textarea name="deduction_notes" rows="3" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; resize: vertical;">{{ payment.deduction_notes }}</textarea>
+                </div>
+                <div style="padding: 12px; background: white; border-radius: 6px; border: 2px solid #28a745;">
+                    <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Net Pay (Calculated)</div>
+                    <div id="net_pay_display" style="font-size: 24px; font-weight: bold; color: #28a745;">${{ payment.net_pay|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payment Information -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #fff3cd; border-radius: 6px; border-left: 4px solid #ffc107;">
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #2c3e50;">Payment Information</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payment Method *</label>
+                    <select name="payment_method" required style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                        {% for value, label in payment.PAYMENT_METHOD_CHOICES %}
+                        <option value="{{ value }}" {% if payment.payment_method == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payment Status *</label>
+                    <select name="payment_status" required style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                        {% for value, label in payment.PAYMENT_STATUS_CHOICES %}
+                        <option value="{{ value }}" {% if payment.payment_status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <small style="color: #6c757d; font-size: 12px;">Note: If marked as "Paid", an expense entry will be automatically created.</small>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Check Number</label>
+                    <input type="text" name="check_number" value="{{ payment.check_number }}" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Transaction Reference</label>
+                    <input type="text" name="transaction_reference" value="{{ payment.transaction_reference }}" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notes -->
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Notes</label>
+            <textarea name="notes" rows="4" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; resize: vertical;">{{ payment.notes }}</textarea>
+        </div>
+        
+        <!-- Submit Buttons -->
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <a href="{% url 'payroll-detail' payment.id %}" style="padding: 12px 24px; background: #6c757d; color: white; border-radius: 6px; text-decoration: none; font-weight: 500;">Cancel</a>
+            <button type="submit" style="padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 6px; font-weight: 500; cursor: pointer;">Update Payment</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function calculateNetPay() {
+    const grossPay = parseFloat(document.getElementById('gross_pay').value) || 0;
+    const taxDeduction = parseFloat(document.querySelector('input[name="tax_deduction"]').value) || 0;
+    const otherDeductions = parseFloat(document.querySelector('input[name="other_deductions"]').value) || 0;
+    const netPay = Math.max(0, grossPay - taxDeduction - otherDeductions);
+    document.getElementById('net_pay_display').textContent = '$' + netPay.toFixed(2);
+}
+</script>
+{% endblock %}
+

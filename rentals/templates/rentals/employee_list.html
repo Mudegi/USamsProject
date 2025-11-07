@@ -1,0 +1,102 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Employees{% endblock %}
+
+{% block content %}
+<h1>Employee Dashboard</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center;">
+    <input 
+        type="text" 
+        name="q" 
+        placeholder="Search by name or role..." 
+        value="{{ search_query }}"
+        hx-get="{% url 'employee-list' %}"
+        hx-trigger="keyup changed delay:500ms"
+        hx-target="#results"
+        hx-push-url="true"
+        style="padding: 10px 14px; flex: 1; min-width: 200px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; transition: border-color 0.2s;">
+    
+    <a href="{% url 'add-employee' %}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        + Add New Employee
+    </a>
+    <a href="{% url 'import-employees' %}" style="display: inline-block; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        Import Employees
+    </a>
+</div>
+
+<div class="table-responsive">
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Sites</th>
+            <th>Pay Structure</th>
+            <th>Pay Rate</th>
+            <th>Billing Rate to Client</th>
+            <th>Availability ({{ today|date:"Y-m-d" }})</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="results">
+        {% include "rentals/partials/employee_table_rows.html" %}
+    </tbody>
+</table>
+</div>
+
+<!-- Site Assignment Modal -->
+<div id="siteModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div class="modal-content" style="background: white; margin: 50px auto; padding: 20px; width: 500px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <h3>Assign to Site</h3>
+        <form id="siteAssignmentForm" method="POST" action="{% url 'assign-employee-site' %}">
+            {% csrf_token %}
+            <input type="hidden" name="employee_id" id="selectedEmployeeId">
+            
+            <div style="margin-bottom: 15px;">
+                <label for="site" style="display: block; margin-bottom: 5px;">Select Site:</label>
+                <select name="site_id" id="siteSelect" class="form-input" required style="width: 100%; padding: 8px;">
+                    <option value="">Choose a site...</option>
+                    {% for site in sites %}
+                        <option value="{{ site.id }}">{{ site.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px;">
+                    <input type="checkbox" name="is_primary" value="true"> Set as primary site
+                </label>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label for="notes" style="display: block; margin-bottom: 5px;">Notes:</label>
+                <textarea name="notes" id="notes" class="form-input" style="width: 100%; height: 100px;"></textarea>
+            </div>
+            
+            <div style="text-align: right;">
+                <button type="button" onclick="closeSiteModal()" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Assign</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function assignSite(employeeId) {
+    document.getElementById('selectedEmployeeId').value = employeeId;
+    document.getElementById('siteModal').style.display = 'block';
+}
+
+function closeSiteModal() {
+    document.getElementById('siteModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('siteModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

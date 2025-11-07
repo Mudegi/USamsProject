@@ -1,0 +1,79 @@
+{% extends 'rentals/base.html' %}
+{% block title %}{% if employee %}Edit Employee{% else %}Add Employee{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: auto; background: #fff; padding: 20px; box-shadow: 0 2px 3px rgba(0,0,0,0.1); border-radius: 8px;">
+    <a href="{% url 'employee-list' %}" style="text-decoration: none; color: #4CAF50; display: inline-flex; align-items: center; gap: 5px; margin-bottom: 20px;">
+        <span>&larr;</span> Back to Employee List
+    </a>
+    <h1 style="color: #2c3e50; margin-bottom: 30px;">{% if employee %}Edit {{ employee.name }}{% else %}Add New Employee{% endif %}</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #4a5568; font-weight: 500;">Name:</label>
+            <input type="text" 
+                   name="name" 
+                   value="{{ employee.name }}" 
+                   required 
+                   style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;"
+                   placeholder="Enter employee name">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #4a5568; font-weight: 500;">Role:</label>
+            <input type="text" 
+                   name="role" 
+                   value="{{ employee.role }}" 
+                   required 
+                   style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;"
+                   placeholder="Enter employee role (e.g., Technician, Driver)">
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #4a5568; font-weight: 500;">Billing Rate to Client (per hour):</label>
+            <input type="number" 
+                   name="billing_rate_to_client" 
+                   value="{{ employee.billing_rate_to_client|stringformat:'f' }}" 
+                   step="0.01" 
+                   required 
+                   style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;"
+                   placeholder="Enter billing rate">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #4a5568; font-weight: 500;">Pay Structure:</label>
+            <select name="pay_structure" 
+                    style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px; background-color: white;">
+                <option value="Per Function" {% if employee.pay_structure == 'Per Function' %}selected{% endif %}>Per Function</option>
+                <option value="Daily" {% if employee.pay_structure == 'Daily' %}selected{% endif %}>Daily</option>
+                <option value="Monthly" {% if employee.pay_structure == 'Monthly' %}selected{% endif %}>Monthly</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #4a5568; font-weight: 500;">Pay Rate:</label>
+            <input type="number" 
+                   name="pay_rate" 
+                   value="{{ employee.pay_rate|stringformat:'f' }}" 
+                   step="0.01" 
+                   required 
+                   style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px;"
+                   placeholder="Enter pay rate">
+            <div style="font-size: 12px; color: #718096; margin-top: 4px;">
+                * Rate will be applied according to the selected pay structure (Per Function/Daily/Monthly)
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px;">
+            <a href="{% url 'employee-list' %}" 
+               style="padding: 10px 20px; border-radius: 6px; background-color: #718096; color: white; text-decoration: none; font-size: 14px;">
+                Cancel
+            </a>
+            <button type="submit" 
+                    style="padding: 10px 20px; border-radius: 6px; background-color: #4CAF50; color: white; border: none; cursor: pointer; font-size: 14px; font-weight: 500;">
+                {% if employee %}Update Employee{% else %}Save Employee{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

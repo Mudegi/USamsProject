@@ -1,0 +1,18 @@
+{% extends 'rentals/email/base_email.html' %}
+
+{% block content %}
+<h2 style="color: #333; margin-top: 0;">Payment Received</h2>
+
+<p>{{ notification.message|safe }}</p>
+
+<div class="highlight">
+    <p style="margin: 0;"><strong>Thank you for your payment!</strong></p>
+</div>
+
+{% if notification.action_url %}
+<div style="text-align: center;">
+    <a href="{{ site_url }}{{ notification.action_url }}" class="button">View Payment Details</a>
+</div>
+{% endif %}
+{% endblock %}
+

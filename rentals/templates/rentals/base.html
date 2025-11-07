@@ -1,0 +1,1281 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}USAMS{% endblock %}</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+            margin: 0; 
+            background-color: #f5f5f5; 
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .menu-toggle {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        .menu-toggle:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            letter-spacing: 0.5px;
+        }
+        
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: transform 0.3s ease, width 0.3s ease;
+            z-index: 90;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+        }
+        
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .menu-section {
+            padding: 16px 0 8px 0;
+        }
+        
+        .menu-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #95a5a6;
+            padding: 8px 20px;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        
+        .menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 3px solid transparent;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: #ffffff;
+            border-left-color: #3498db;
+            padding-left: 22px;
+        }
+        
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(52, 152, 219, 0.2) 0%, rgba(52, 152, 219, 0.1) 100%);
+            color: #3498db;
+            border-left: 3px solid #3498db;
+            font-weight: 600;
+            box-shadow: inset 0 0 10px rgba(52, 152, 219, 0.1);
+        }
+        
+        .menu-item i {
+            width: 22px;
+            text-align: center;
+            font-size: 16px;
+            color: inherit;
+        }
+        
+        /* Secondary Sidebar (QuickBooks Style) */
+        .menu-item.has-dropdown {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .menu-item.has-dropdown::after {
+            content: '\f105';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            transition: transform 0.3s ease;
+            color: inherit;
+            font-size: 12px;
+        }
+        
+        .menu-item.has-dropdown:hover::after,
+        .menu-item.has-dropdown.active::after {
+            transform: translateX(3px);
+        }
+        
+        .secondary-sidebar {
+            display: none;
+            position: fixed;
+            left: 248px;
+            top: 0;
+            width: 220px;
+            min-height: auto;
+            height: auto;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+            z-index: 89;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform: translateX(-10px);
+            opacity: 0;
+            pointer-events: none;
+            border-radius: 6px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .secondary-sidebar.show {
+            display: block;
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .secondary-sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.1);
+        }
+        
+        .secondary-sidebar-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ecf0f1;
+            margin: 0;
+        }
+        
+        .secondary-sidebar-menu {
+            list-style: none;
+            padding: 8px 0;
+            margin: 0;
+        }
+        
+        .secondary-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            gap: 12px;
+            border-left: 3px solid transparent;
+        }
+        
+        .secondary-menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: #ffffff;
+            border-left-color: #3498db;
+            padding-left: 22px;
+        }
+        
+        .secondary-menu-item.active {
+            background: linear-gradient(90deg, rgba(52, 152, 219, 0.2) 0%, rgba(52, 152, 219, 0.1) 100%);
+            color: #3498db;
+            border-left: 3px solid #3498db;
+            font-weight: 600;
+        }
+        
+        .secondary-menu-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        /* Color-coded icons by section */
+        .menu-section:nth-child(2) .menu-item i { color: #e74c3c; }
+        .menu-section:nth-child(2) .menu-item.active i { color: #c0392b; }
+        
+        .menu-section:nth-child(3) .menu-item i { color: #f39c12; }
+        .menu-section:nth-child(3) .menu-item.active i { color: #e67e22; }
+        
+        .menu-section:nth-child(4) .menu-item i { color: #9b59b6; }
+        .menu-section:nth-child(4) .menu-item.active i { color: #8e44ad; }
+        
+        .menu-section:nth-child(5) .menu-item i { color: #1abc9c; }
+        .menu-section:nth-child(5) .menu-item.active i { color: #16a085; }
+        
+        .menu-section:nth-child(6) .menu-item i { color: #e67e22; }
+        .menu-section:nth-child(6) .menu-item.active i { color: #d35400; }
+        
+        /* Main Content */
+        .main-wrapper {
+            margin-left: 250px;
+            margin-top: 60px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .main-wrapper.sidebar-collapsed {
+            margin-left: 0;
+        }
+        
+        .content {
+            padding: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Tables */
+        h1 { 
+            color: #2c3e50; 
+            margin-top: 0; 
+            font-weight: 700;
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background-color: #fff; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+        th, td { padding: 14px 16px; border-bottom: 1px solid #e8e8e8; text-align: left; }
+        th { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff; 
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3), 0 0 1px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        
+        /* Add a subtle overlay to ensure text readability */
+        th::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.1);
+            pointer-events: none;
+        }
+        
+        th a {
+            color: #ffffff !important;
+            text-decoration: none;
+            font-weight: 700;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.5), 0 0 3px rgba(0,0,0,0.7), 0 1px 2px rgba(0,0,0,0.8);
+            position: relative;
+            z-index: 1;
+            display: block;
+            transition: all 0.2s;
+        }
+        
+        th a:hover {
+            color: #ffffff !important;
+            text-shadow: 0 3px 8px rgba(0,0,0,0.6), 0 0 4px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.9);
+            transform: translateY(-1px);
+        }
+        
+        /* Ensure links inside th are always white and visible */
+        th a:link,
+        th a:visited,
+        th a:active {
+            color: #ffffff !important;
+        }
+        tr:hover { 
+            background-color: #f8f9ff;
+            transition: background-color 0.2s;
+        }
+        tr:last-child td { border-bottom: none; }
+        
+        /* Sidebar Overlay (hidden on desktop, shown on mobile) */
+        .sidebar-overlay {
+            display: none;
+        }
+        
+        /* Profile Menu */
+        .profile-menu {
+            position: relative;
+        }
+        
+        .profile-button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .profile-button:hover {
+            background: rgba(255,255,255,0.25);
+            transform: scale(1.05);
+        }
+        
+        .profile-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .profile-name {
+            font-size: 14px;
+            color: #ffffff;
+            font-weight: 500;
+        }
+        
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            min-width: 200px;
+            z-index: 1000;
+            margin-top: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .profile-menu:hover .profile-dropdown {
+            display: block;
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            color: #333;
+            text-decoration: none;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+            color: #666;
+        }
+        
+        .logout-button {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+        }
+        
+        .logout-button:hover {
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.4);
+        }
+        
+        /* Responsive Styles */
+        
+        /* Tablet and smaller */
+        @media (max-width: 1024px) {
+            .content {
+                padding: 20px;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 10px 12px;
+            }
+        }
+        
+        /* Mobile devices */
+        @media (max-width: 768px) {
+            .top-bar {
+                height: 56px;
+                padding: 0 15px;
+            }
+            
+            .logo {
+                font-size: 18px;
+            }
+            
+            .sidebar {
+                width: 280px;
+                transform: translateX(-100%);
+                box-shadow: 4px 0 12px rgba(0,0,0,0.3);
+            }
+            
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            /* Mobile overlay when sidebar is open */
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 56px;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 85;
+            }
+            
+            .sidebar-overlay.active {
+                display: block;
+            }
+            
+            .main-wrapper {
+                margin-left: 0;
+                margin-top: 56px;
+            }
+            
+            .content {
+                padding: 16px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            /* Make tables scrollable on mobile */
+            table {
+                display: block;
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                font-size: 13px;
+            }
+            
+            thead, tbody, tr {
+                display: block;
+            }
+            
+            thead {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+            
+            th, td {
+                padding: 10px 8px;
+                display: block;
+                text-align: left;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            th {
+                font-size: 11px;
+                padding: 8px;
+            }
+            
+            /* Mobile table view - keep traditional table layout but make scrollable */
+            table {
+                display: table;
+                width: 100%;
+            }
+            
+            thead, tbody, tr {
+                display: table-row;
+            }
+            
+            th, td {
+                display: table-cell;
+                padding: 10px 8px;
+            }
+            
+            /* Make table scrollable horizontally */
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                margin: 0 -16px;
+                padding: 0 16px;
+            }
+            
+            /* Hide sortable links on mobile, show text only */
+            th a {
+                display: block;
+            }
+            
+            /* Better button spacing on mobile */
+            td a,
+            td span {
+                display: inline-block;
+                margin: 2px;
+            }
+            
+            .profile-button {
+                padding: 4px 8px;
+            }
+            
+            .profile-name {
+                display: none;
+            }
+            
+            .menu-toggle {
+                padding: 6px 10px;
+            }
+        }
+        
+        /* Small mobile devices */
+        @media (max-width: 480px) {
+            .top-bar {
+                padding: 0 10px;
+            }
+            
+            .logo {
+                font-size: 16px;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .content {
+                padding: 12px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px 6px;
+                font-size: 12px;
+            }
+            
+            th {
+                font-size: 10px;
+                padding: 6px 4px;
+            }
+            
+            .top-bar-right {
+                gap: 8px;
+            }
+            
+            /* Make buttons smaller on mobile */
+            .content a,
+            .content button {
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+            
+            /* Stack form elements */
+            input[type="text"],
+            input[type="email"],
+            input[type="date"],
+            input[type="number"],
+            select,
+            textarea {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+        
+        /* Landscape mobile orientation */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .sidebar {
+                width: 240px;
+            }
+            
+            .content {
+                padding: 16px;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            .top-bar,
+            .sidebar {
+                display: none;
+            }
+            
+            .main-wrapper {
+                margin-left: 0;
+                margin-top: 0;
+            }
+            
+            .content {
+                padding: 0;
+            }
+        }
+    </style>
+  {% block extra_styles %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+  <link rel="stylesheet" href="{% static 'css/toast.css' %}">
+  <link rel="stylesheet" href="{% static 'css/loading.css' %}">
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% if user.is_authenticated %}
+<script src="{% static 'js/session_timeout.js' %}"></script>
+<script src="{% static 'js/toast.js' %}"></script>
+<script src="{% static 'js/loading.js' %}"></script>
+<script>
+    // Mark page as authenticated for session timeout script
+    document.addEventListener('DOMContentLoaded', function() {
+        if (document.body) {
+            document.body.dataset.userAuthenticated = 'true';
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <button class="menu-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">USAMS</div>
+        </div>
+        
+        {% if user.is_authenticated %}
+        <div class="top-bar-right" style="display: flex; align-items: center; gap: 15px;">
+            <!-- Global Search -->
+            <div class="global-search-container" style="position: relative; width: 300px;">
+                <form method="get" action="{% url 'global-search' %}" id="globalSearchForm" style="display: flex; align-items: center;">
+                    <div style="position: relative; flex: 1;">
+                        <input type="text" 
+                               name="q" 
+                               id="globalSearchInput"
+                               placeholder="Search everything..." 
+                               autocomplete="off"
+                               style="width: 100%; padding: 8px 35px 8px 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; background: rgba(255,255,255,0.15); color: white; font-size: 14px; transition: all 0.3s;">
+                        <input type="hidden" name="type" value="all" id="globalSearchType">
+                        <i class="fas fa-search" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.7); pointer-events: none;"></i>
+                    </div>
+                </form>
+                <div id="quickSearchResults" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-top: 5px; max-height: 400px; overflow-y: auto; z-index: 1000;">
+                    <div id="quickSearchResultsContent"></div>
+                </div>
+            </div>
+            
+            <!-- Notification Bell -->
+            <div class="notification-bell-container" style="position: relative;">
+                <a href="{% url 'notification-list' %}" class="notification-bell" id="notificationBell" title="Notifications" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); color: white; text-decoration: none; position: relative; transition: all 0.2s;">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge" id="notificationBadge" style="position: absolute; top: -5px; right: -5px; background: #e74c3c; color: white; border-radius: 50%; width: 20px; height: 20px; display: none; align-items: center; justify-content: center; font-size: 11px; font-weight: bold;">0</span>
+                </a>
+            </div>
+            
+            <div class="profile-menu">
+                <button class="profile-button" onclick="toggleProfileMenu()">
+                    <div class="profile-icon">{{ user.username|make_list|first|upper }}</div>
+                    <span class="profile-name">{{ user.username }}</span>
+                    <i class="fas fa-chevron-down" style="font-size: 10px;"></i>
+                </button>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a href="{% url 'user-profile' %}" class="dropdown-item">
+                        <i class="fas fa-user"></i> My Profile
+                    </a>
+                    <a href="{% url 'notification-preferences' %}" class="dropdown-item">
+                        <i class="fas fa-bell"></i> Notification Preferences
+                    </a>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin-dashboard' %}" class="dropdown-item">
+                        <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+                    </a>
+                    <a href="{% url 'manage-users' %}" class="dropdown-item">
+                        <i class="fas fa-users"></i> Manage Users
+                    </a>
+                    <a href="{% url 'subscription-list' %}" class="dropdown-item">
+                        <i class="fas fa-credit-card"></i> Subscriptions
+                    </a>
+                    <a href="{% url 'system-dashboard' %}" class="dropdown-item">
+                        <i class="fas fa-server"></i> System Status
+                    </a>
+                    <a href="{% url 'audit-log-list' %}" class="dropdown-item">
+                        <i class="fas fa-history"></i> Audit Logs
+                    </a>
+                    {% endif %}
+                    <div style="border-top: 1px solid #e0e0e0; margin: 8px 0;"></div>
+                    <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item" style="width: 100%; border: none; background: none; text-align: left; cursor: pointer;">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="top-bar-right">
+            <a href="{% url 'login' %}" style="padding: 8px 20px; color: #ffffff; text-decoration: none; border-radius: 6px; transition: all 0.2s; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1);">Login</a>
+            <a href="{% url 'signup' %}" style="padding: 8px 20px; background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%); color: white; text-decoration: none; border-radius: 6px; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); font-weight: 500;">Sign Up</a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <ul class="sidebar-menu">
+            <li class="menu-section">
+                <a href="{% url 'home-dashboard' %}" class="menu-item {% if request.resolver_match.url_name == 'home-dashboard' %}active{% endif %}">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            
+            <li class="menu-section">
+                <div class="menu-section-title">Rentals</div>
+                <a href="{% url 'order-list' %}" class="menu-item {% if 'order' in request.resolver_match.url_name and 'booking' not in request.resolver_match.url_name and 'invoice' not in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Orders</span>
+                </a>
+                <a href="{% url 'booking-list' %}" class="menu-item {% if 'booking' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Bookings</span>
+                </a>
+                <a href="{% url 'invoice-list' %}" class="menu-item {% if 'invoice' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-file-invoice"></i>
+                    <span>Invoices</span>
+                </a>
+                <a href="{% url 'income-dashboard' %}" class="menu-item {% if 'income' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-dollar-sign"></i>
+                    <span>Income</span>
+                </a>
+                <div class="menu-item has-dropdown finance-menu-item {% if 'expense' in request.resolver_match.url_name or 'payroll' in request.resolver_match.url_name or 'financial' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-calculator"></i>
+                    <span>Finance</span>
+                </div>
+                <div class="secondary-sidebar finance-sidebar" 
+                     id="financeSidebar">
+                    <div class="secondary-sidebar-header">
+                        <h3 class="secondary-sidebar-title">Finance</h3>
+                    </div>
+                    <ul class="secondary-sidebar-menu">
+                        <li>
+                            <a href="{% url 'expense-dashboard' %}" class="secondary-menu-item {% if 'expense' in request.resolver_match.url_name %}active{% endif %}">
+                                <i class="fas fa-receipt"></i>
+                                <span>Expenses</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'payroll-dashboard' %}" class="secondary-menu-item {% if 'payroll' in request.resolver_match.url_name %}active{% endif %}">
+                                <i class="fas fa-money-check-alt"></i>
+                                <span>Payroll</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'financial-overview' %}" class="secondary-menu-item {% if 'financial' in request.resolver_match.url_name %}active{% endif %}">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Financial Overview</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            
+            <li class="menu-section">
+                <div class="menu-section-title">Inventory</div>
+                <a href="{% url 'item-list' %}" class="menu-item {% if 'item' in request.resolver_match.url_name and 'asset' not in request.resolver_match.url_name and 'consumable' not in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-boxes"></i>
+                    <span>Items</span>
+                </a>
+                <a href="{% url 'asset-list' %}" class="menu-item {% if 'asset' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-tools"></i>
+                    <span>Serialized Assets</span>
+                </a>
+                <a href="{% url 'consumable-list' %}" class="menu-item {% if 'consumable' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-box-open"></i>
+                    <span>Consumables</span>
+                </a>
+            </li>
+            
+            <li class="menu-section">
+                <div class="menu-section-title">People</div>
+                <a href="{% url 'customer-list' %}" class="menu-item {% if 'customer' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-users"></i>
+                    <span>Customers</span>
+                </a>
+                <a href="{% url 'employee-list' %}" class="menu-item {% if 'employee' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Employees</span>
+                </a>
+                <a href="{% url 'function-list' %}" class="menu-item {% if 'function' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Functions</span>
+                </a>
+                <a href="{% url 'site-list' %}" class="menu-item {% if 'site' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Sites</span>
+                </a>
+            </li>
+            
+            <li class="menu-section">
+                <div class="menu-section-title">Reports & Tools</div>
+                <a href="{% url 'reporting-dashboard' %}" class="menu-item {% if 'report' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="{% url 'reconciliation-list' %}" class="menu-item {% if 'reconciliation' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Reconciliations</span>
+                </a>
+                <a href="{% url 'alerts-list' %}" class="menu-item {% if request.resolver_match.url_name == 'alerts-list' %}active{% endif %}">
+                    <i class="fas fa-bell"></i>
+                    <span>Alerts</span>
+                </a>
+                <a href="{% url 'audit-log-list' %}" class="menu-item {% if 'audit-log' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-history"></i>
+                    <span>Audit Logs</span>
+                </a>
+                <a href="{% url 'global-search' %}" class="menu-item {% if 'global-search' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-search"></i>
+                    <span>Search</span>
+                </a>
+            </li>
+            
+            {% if is_company_admin %}
+            <li class="menu-section">
+                <div class="menu-section-title">Company</div>
+                <a href="{% url 'company-settings' %}" class="menu-item {% if 'company-settings' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-cog"></i>
+                    <span>Company Settings</span>
+                </a>
+                <div class="menu-section-title">Administration</div>
+                <a href="{% url 'manage-users' %}" class="menu-item {% if 'users' in request.resolver_match.url_name and 'company/users' not in request.path %}active{% endif %}">
+                    <i class="fas fa-user-cog"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="{% url 'manage-roles' %}" class="menu-item {% if 'roles' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Manage Roles</span>
+                </a>
+                <a href="{% url 'manage-company-users' %}" class="menu-item {% if 'company/users' in request.path %}active{% endif %}">
+                    <i class="fas fa-building"></i>
+                    <span>Company Users</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="main-wrapper {% if not user.is_authenticated %}sidebar-collapsed{% endif %}" id="mainWrapper">
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        // Finance sidebar hover management
+        let financeSidebarTimeout;
+        let isFinanceHovered = false;
+        let isSidebarHovered = false;
+        
+        function showFinanceSidebar() {
+            clearTimeout(financeSidebarTimeout);
+            isFinanceHovered = true;
+            const sidebar = document.getElementById('financeSidebar');
+            const financeMenuItem = document.querySelector('.finance-menu-item');
+            if (sidebar && financeMenuItem) {
+                // Get the position of the Finance menu item
+                const menuRect = financeMenuItem.getBoundingClientRect();
+                const topBarHeight = 60; // Height of top bar
+                
+                // Position sidebar next to Finance menu item
+                sidebar.style.top = (menuRect.top) + 'px';
+                sidebar.style.display = 'block';
+                sidebar.style.pointerEvents = 'auto';
+                setTimeout(() => {
+                    sidebar.style.transform = 'translateX(0)';
+                    sidebar.style.opacity = '1';
+                }, 10);
+            }
+        }
+        
+        function hideFinanceSidebar() {
+            isFinanceHovered = false;
+            clearTimeout(financeSidebarTimeout);
+            financeSidebarTimeout = setTimeout(() => {
+                if (!isFinanceHovered && !isSidebarHovered) {
+                    const sidebar = document.getElementById('financeSidebar');
+                    if (sidebar) {
+                        sidebar.style.transform = 'translateX(-10px)';
+                        sidebar.style.opacity = '0';
+                        sidebar.style.pointerEvents = 'none';
+                        setTimeout(() => {
+                            if (!isFinanceHovered && !isSidebarHovered) {
+                                sidebar.style.display = 'none';
+                            }
+                        }, 300);
+                    }
+                }
+            }, 200); // Delay to allow mouse movement between elements
+        }
+        
+        // Handle hover events on sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            const financeSidebar = document.getElementById('financeSidebar');
+            const financeMenuItem = document.querySelector('.finance-menu-item');
+            
+            if (financeSidebar) {
+                financeSidebar.addEventListener('mouseenter', function() {
+                    clearTimeout(financeSidebarTimeout);
+                    isSidebarHovered = true;
+                    showFinanceSidebar();
+                });
+                
+                financeSidebar.addEventListener('mouseleave', function() {
+                    isSidebarHovered = false;
+                    hideFinanceSidebar();
+                });
+            }
+            
+            if (financeMenuItem) {
+                financeMenuItem.addEventListener('mouseenter', function() {
+                    isFinanceHovered = true;
+                    showFinanceSidebar();
+                });
+                
+                financeMenuItem.addEventListener('mouseleave', function() {
+                    isFinanceHovered = false;
+                    hideFinanceSidebar();
+                });
+            }
+        });
+        
+        // Notification system
+        function updateNotificationCount() {
+            fetch('{% url "notification-count" %}')
+                .then(response => response.json())
+                .then(data => {
+                    const badge = document.getElementById('notificationBadge');
+                    if (data.count > 0) {
+                        badge.textContent = data.count > 99 ? '99+' : data.count;
+                        badge.style.display = 'flex';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                })
+                .catch(error => console.error('Error fetching notification count:', error));
+        }
+        
+        // Update notification count on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateNotificationCount();
+            // Update every 30 seconds
+            setInterval(updateNotificationCount, 30000);
+            
+            // Initialize global search
+            initGlobalSearch();
+        });
+        
+        // Global Search functionality
+        function initGlobalSearch() {
+            const searchInput = document.getElementById('globalSearchInput');
+            const searchForm = document.getElementById('globalSearchForm');
+            const quickResults = document.getElementById('quickSearchResults');
+            const quickResultsContent = document.getElementById('quickSearchResultsContent');
+            let searchTimeout;
+            
+            if (!searchInput) return;
+            
+            // Handle input
+            searchInput.addEventListener('input', function() {
+                const query = this.value.trim();
+                
+                clearTimeout(searchTimeout);
+                
+                if (query.length < 2) {
+                    quickResults.style.display = 'none';
+                    return;
+                }
+                
+                searchTimeout = setTimeout(() => {
+                    performQuickSearch(query);
+                }, 300);
+            });
+            
+            // Handle form submission
+            searchForm.addEventListener('submit', function(e) {
+                const query = searchInput.value.trim();
+                if (!query) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+            
+            // Close results when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.global-search-container')) {
+                    quickResults.style.display = 'none';
+                }
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+K or Cmd+K to focus search
+                if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
+        }
+        
+        function performQuickSearch(query) {
+            const quickResults = document.getElementById('quickSearchResults');
+            const quickResultsContent = document.getElementById('quickSearchResultsContent');
+            
+            quickResultsContent.innerHTML = '<div style="padding: 20px; text-align: center;"><div class="loading-spinner" style="margin: 0 auto;"></div></div>';
+            quickResults.style.display = 'block';
+            
+            fetch(`{% url 'quick-search' %}?q=${encodeURIComponent(query)}&limit=5`)
+                .then(response => {
+                    console.log('Search response status:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Search results:', data);
+                    console.log('Results count:', data.results ? data.results.length : 0);
+                    console.log('Results data:', JSON.stringify(data, null, 2));
+                    if (data.results && data.results.length > 0) {
+                        let html = '<div style="padding: 10px;">';
+                        data.results.forEach(result => {
+                            html += `
+                                <a href="${result.url}" style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 6px; text-decoration: none; color: #333; transition: background 0.2s;" 
+                                   onmouseover="this.style.background='#f8f9fa'" 
+                                   onmouseout="this.style.background='transparent'">
+                                    <div style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #f0f0f0; border-radius: 6px; color: #667eea;">
+                                        <i class="${result.icon}"></i>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600; font-size: 14px; color: #333;">${result.title}</div>
+                                        ${result.subtitle ? `<div style="font-size: 12px; color: #666; margin-top: 2px;">${result.subtitle}</div>` : ''}
+                                    </div>
+                                    <div style="font-size: 10px; color: #999; text-transform: uppercase;">${result.type}</div>
+                                </a>
+                            `;
+                        });
+                        html += `<div style="padding: 10px; border-top: 1px solid #eee; text-align: center;">
+                            <a href="{% url 'global-search' %}?q=${encodeURIComponent(query)}" style="color: #667eea; text-decoration: none; font-size: 14px; font-weight: 500;">
+                                View all results <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>`;
+                        html += '</div>';
+                        quickResultsContent.innerHTML = html;
+                    } else {
+                        console.log('No results found. Data:', data);
+                        // Check if there's an error
+                        if (data.error) {
+                            quickResultsContent.innerHTML = `
+                                <div style="padding: 20px; text-align: center; color: #dc3545;">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    <div style="margin-top: 10px;">Error: ${data.error}</div>
+                                    <a href="{% url 'global-search' %}?q=${encodeURIComponent(query)}" style="color: #667eea; text-decoration: none; margin-top: 10px; display: inline-block;">
+                                        Try advanced search
+                                    </a>
+                                </div>
+                            `;
+                        } else {
+                            quickResultsContent.innerHTML = `
+                                <div style="padding: 20px; text-align: center; color: #999;">
+                                    <i class="fas fa-search" style="font-size: 24px; margin-bottom: 10px; opacity: 0.5;"></i>
+                                    <div>No results found</div>
+                                    <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                                        Searched: "${query}"
+                                    </div>
+                                    <a href="{% url 'global-search' %}?q=${encodeURIComponent(query)}" style="color: #667eea; text-decoration: none; margin-top: 10px; display: inline-block;">
+                                        Try advanced search
+                                    </a>
+                                </div>
+                            `;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Search error:', error);
+                    quickResultsContent.innerHTML = `
+                        <div style="padding: 20px; text-align: center; color: #dc3545;">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <div style="margin-top: 10px;">Error loading results</div>
+                            <div style="font-size: 12px; color: #999; margin-top: 5px;">Check console for details</div>
+                        </div>
+                    `;
+                });
+        }
+        
+        // Add placeholder styling
+        const style = document.createElement('style');
+        style.textContent = `
+            #globalSearchInput::placeholder {
+                color: rgba(255,255,255,0.7);
+            }
+            #globalSearchInput:focus {
+                outline: none;
+                background: rgba(255,255,255,0.25);
+                border-color: rgba(255,255,255,0.5);
+            }
+            #globalSearchInput:focus + i {
+                color: rgba(255,255,255,0.9);
+            }
+        `;
+        document.head.appendChild(style);
+        
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainWrapper = document.getElementById('mainWrapper');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            if (window.innerWidth <= 768) {
+                // Mobile: toggle open/closed with overlay
+                const isOpen = sidebar.classList.contains('mobile-open');
+                sidebar.classList.toggle('mobile-open');
+                if (overlay) {
+                    overlay.classList.toggle('active', !isOpen);
+                }
+            } else {
+                // Desktop: toggle collapsed state
+                sidebar.classList.toggle('collapsed');
+                mainWrapper.classList.toggle('sidebar-collapsed');
+                
+                // Save preference
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                localStorage.setItem('sidebarCollapsed', isCollapsed);
+            }
+        }
+        
+        function toggleProfileMenu() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const profileMenu = document.querySelector('.profile-menu');
+            const dropdown = document.getElementById('profileDropdown');
+            
+            if (profileMenu && !profileMenu.contains(event.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+        
+        // Restore sidebar state on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.innerWidth > 768) {
+                const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+                const sidebar = document.getElementById('sidebar');
+                const mainWrapper = document.getElementById('mainWrapper');
+                
+                if (isCollapsed) {
+                    sidebar.classList.add('collapsed');
+                    mainWrapper.classList.add('sidebar-collapsed');
+                }
+            }
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove('mobile-open');
+            } else {
+                sidebar.classList.remove('collapsed');
+                document.getElementById('mainWrapper').classList.remove('sidebar-collapsed');
+            }
+        });
+    </script>
+
+</body>
+</html>

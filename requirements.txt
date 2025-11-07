@@ -1,0 +1,33 @@
+# Django Core
+Django>=5.2.7
+djangorestframework>=3.16.0
+
+# Database
+psycopg2-binary>=2.9.0  # PostgreSQL adapter (use psycopg2 for production)
+
+# Environment Variables
+python-dotenv>=1.0.0
+
+# PDF Generation
+reportlab>=4.0.0
+Pillow>=10.0.0  # Required for ImageField support
+
+# Excel/CSV Processing
+openpyxl>=3.1.0
+pandas>=2.0.0
+
+# Email (included with Django, but listed for reference)
+# django.core.mail
+
+# Testing (optional)
+coverage>=7.0.0
+
+# Production Server (optional)
+# gunicorn>=21.0.0
+# uwsgi>=2.0.0
+
+# Payment Gateway Integrations
+stripe>=6.0.0
+paypalrestsdk>=1.13.3
+requests>=2.31.0
+

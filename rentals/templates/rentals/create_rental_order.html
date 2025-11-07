@@ -1,0 +1,25 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Create Rental Order{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: auto; background: #fff; padding: 20px;">
+    <h1>Step 1: Create Rental Order</h1>
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Customer:</label>
+            <select name="customer" required style="width: 100%; padding: 8px;">
+                <option value="" disabled selected>-- Select a Customer --</option>
+                {% for customer in customers %}
+                    <option value="{{ customer.id }}">{{ customer.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Expected Return Date:</label>
+            <input type="date" name="expected_return_date" required style="width: 100%; padding: 8px;">
+        </div>
+        <button type="submit">Next: Add Items &rarr;</button>
+    </form>
+</div>
+{% endblock %}

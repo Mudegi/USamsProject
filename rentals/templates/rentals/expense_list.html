@@ -1,0 +1,159 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Expense Records{% endblock %}
+
+{% block content %}
+<h1>Expense Records</h1>
+
+<div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+    <a href="{% url 'expense-dashboard' %}" style="display: inline-block; background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+        <i class="fas fa-chart-line"></i> Dashboard
+    </a>
+    <a href="{% url 'add-expense' %}" style="display: inline-block; background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+        <i class="fas fa-plus"></i> Add Expense
+    </a>
+</div>
+
+<!-- Filters -->
+<div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
+    <form method="get" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+        <div style="flex: 1; min-width: 200px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Search</label>
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Search description, vendor, invoice..." 
+                   style="width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Category</label>
+            <select name="category" style="width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                <option value="">All Categories</option>
+                {% for value, label in category_choices %}
+                    <option value="{{ value }}" {% if category_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payment Method</label>
+            <select name="payment_method" style="width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                <option value="">All Methods</option>
+                {% for value, label in payment_method_choices %}
+                    <option value="{{ value }}" {% if payment_method_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div style="min-width: 140px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Date From</label>
+            <input type="date" name="date_from" value="{{ date_from }}" 
+                   style="width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+        </div>
+        
+        <div style="min-width: 140px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Date To</label>
+            <input type="date" name="date_to" value="{{ date_to }}" 
+                   style="width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+        </div>
+        
+        <div style="min-width: 120px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">&nbsp;</label>
+            <label style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" name="recurring" {% if recurring_only %}checked{% endif %}>
+                <span>Recurring Only</span>
+            </label>
+        </div>
+        
+        <div>
+            <button type="submit" style="padding: 10px 24px; background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%); color: white; border: none; border-radius: 6px; font-weight: 500; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                <i class="fas fa-filter"></i> Filter
+            </button>
+        </div>
+        
+        {% if category_filter or payment_method_filter or date_from or date_to or search_query or recurring_only %}
+        <div>
+            <a href="{% url 'expense-list' %}" style="padding: 10px 24px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                Clear Filters
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Summary -->
+{% if total_expenses > 0 %}
+<div style="background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+        <div>
+            <div style="font-size: 12px; opacity: 0.9; margin-bottom: 4px;">Total Expenses</div>
+            <div style="font-size: 24px; font-weight: bold;">${{ total_expenses|floatformat:2 }}</div>
+        </div>
+        <div>
+            <div style="font-size: 12px; opacity: 0.9; margin-bottom: 4px;">Records</div>
+            <div style="font-size: 24px; font-weight: bold;">{{ page_obj.paginator.count }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Expense List -->
+<div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Vendor</th>
+                <th>Amount</th>
+                <th>Payment Method</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for expense in expenses %}
+            <tr>
+                <td>{{ expense.expense_date|date:"M d, Y" }}</td>
+                <td>{{ expense.get_expense_category_display }}</td>
+                <td>{{ expense.description|truncatewords:10 }}</td>
+                <td>{{ expense.vendor_name|default:"N/A" }}</td>
+                <td style="font-weight: 600; color: #dc3545;">${{ expense.amount|floatformat:2 }}</td>
+                <td>{{ expense.get_payment_method_display }}</td>
+                <td>
+                    <a href="{% url 'expense-detail' expense.id %}">View</a>
+                    | <a href="{% url 'edit-expense' expense.id %}">Edit</a>
+                    | <a href="{% url 'delete-expense' expense.id %}" onclick="return confirm('Are you sure you want to delete this expense?');" style="color: #dc3545;">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 40px; color: #6c757d;">
+                    No expenses found. <a href="{% url 'add-expense' %}">Add your first expense</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if expenses.has_other_pages %}
+<div class="pagination" style="margin-top: 20px;">
+    <span class="step-links">
+        {% if expenses.has_previous %}
+            <a href="?page=1&category={{ category_filter }}&payment_method={{ payment_method_filter }}&q={{ search_query }}&date_from={{ date_from }}&date_to={{ date_to }}&recurring={{ recurring_only|yesno:"on," }}">&laquo; first</a>
+            <a href="?page={{ expenses.previous_page_number }}&category={{ category_filter }}&payment_method={{ payment_method_filter }}&q={{ search_query }}&date_from={{ date_from }}&date_to={{ date_to }}&recurring={{ recurring_only|yesno:"on," }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ expenses.number }} of {{ expenses.paginator.num_pages }}.
+        </span>
+
+        {% if expenses.has_next %}
+            <a href="?page={{ expenses.next_page_number }}&category={{ category_filter }}&payment_method={{ payment_method_filter }}&q={{ search_query }}&date_from={{ date_from }}&date_to={{ date_to }}&recurring={{ recurring_only|yesno:"on," }}">next</a>
+            <a href="?page={{ expenses.paginator.num_pages }}&category={{ category_filter }}&payment_method={{ payment_method_filter }}&q={{ search_query }}&date_from={{ date_from }}&date_to={{ date_to }}&recurring={{ recurring_only|yesno:"on," }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endif %}
+{% endblock %}
+

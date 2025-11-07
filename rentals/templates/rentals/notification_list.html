@@ -1,0 +1,251 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .notification-filters {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .filter-group {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    .filter-group select {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    
+    .notification-list {
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .notification-item {
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        transition: background 0.2s;
+    }
+    
+    .notification-item:hover {
+        background: #f8f9fa;
+    }
+    
+    .notification-item.unread {
+        background: #f0f7ff;
+        border-left: 4px solid #3498db;
+    }
+    
+    .notification-icon {
+        font-size: 20px;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    
+    .notification-icon.booking {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .notification-icon.payment {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .notification-icon.alert {
+        background: #fff3e0;
+        color: #f57c00;
+    }
+    
+    .notification-icon.urgent {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .notification-content {
+        flex: 1;
+    }
+    
+    .notification-title {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #333;
+    }
+    
+    .notification-message {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+    
+    .notification-time {
+        color: #999;
+        font-size: 12px;
+    }
+    
+    .notification-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-mark-read {
+        padding: 6px 12px;
+        background: #95a5a6;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    
+    .btn-mark-read:hover {
+        background: #7f8c8d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Notifications</h1>
+
+<div class="notification-filters">
+    <div class="filter-group">
+        <label>Filter:</label>
+        <select onchange="window.location.href='?type=' + this.value">
+            <option value="all" {% if filter_type == 'all' %}selected{% endif %}>All</option>
+            <option value="unread" {% if filter_type == 'unread' %}selected{% endif %}>Unread</option>
+            <option value="read" {% if filter_type == 'read' %}selected{% endif %}>Read</option>
+        </select>
+        
+        <label>Type:</label>
+        <select onchange="window.location.href='?type={{ filter_type }}&notification_type=' + this.value">
+            <option value="">All Types</option>
+            {% for type_value, type_label in notification_types %}
+                <option value="{{ type_value }}" {% if notification_type == type_value %}selected{% endif %}>
+                    {{ type_label }}
+                </option>
+            {% endfor %}
+        </select>
+        
+        {% if filter_type == 'unread' %}
+        <button onclick="markAllRead()" class="btn-mark-read">Mark All Read</button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="notification-list">
+    {% for notification in notifications %}
+    <div class="notification-item {% if not notification.is_read %}unread{% endif %}">
+        <div class="notification-icon {% if notification.priority == 'urgent' %}urgent{% elif notification.notification_type == 'booking_created' or notification.notification_type == 'booking_reminder' %}booking{% elif notification.notification_type == 'payment_received' %}payment{% else %}alert{% endif %}">
+            {% if notification.notification_type == 'booking_created' or notification.notification_type == 'booking_reminder' %}
+                <i class="fas fa-calendar-check"></i>
+            {% elif notification.notification_type == 'payment_received' %}
+                <i class="fas fa-dollar-sign"></i>
+            {% elif notification.notification_type == 'low_stock' %}
+                <i class="fas fa-exclamation-triangle"></i>
+            {% elif notification.notification_type == 'overdue_rental' %}
+                <i class="fas fa-clock"></i>
+            {% else %}
+                <i class="fas fa-bell"></i>
+            {% endif %}
+        </div>
+        
+        <div class="notification-content">
+            {% if notification.action_url %}
+                <a href="{% url 'notification-detail' notification.id %}" style="text-decoration: none; color: inherit;">
+            {% endif %}
+            
+            <div class="notification-title">{{ notification.title }}</div>
+            <div class="notification-message">{{ notification.message }}</div>
+            <div class="notification-time">{{ notification.created_at|timesince }} ago</div>
+            
+            {% if notification.action_url %}
+                </a>
+            {% endif %}
+        </div>
+        
+        {% if not notification.is_read %}
+        <div class="notification-actions">
+            <button onclick="markAsRead({{ notification.id }})" class="btn-mark-read">Mark Read</button>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div style="padding: 40px; text-align: center; color: #999;">
+        No notifications found.{% if filter_type == 'unread' %} All caught up!{% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+{% if notifications.has_other_pages %}
+<div class="pagination" style="margin-top: 20px;">
+    {% if notifications.has_previous %}
+        <a href="?page=1&type={{ filter_type }}&notification_type={{ notification_type }}">First</a>
+        <a href="?page={{ notifications.previous_page_number }}&type={{ filter_type }}&notification_type={{ notification_type }}">Previous</a>
+    {% endif %}
+    
+    <span>Page {{ notifications.number }} of {{ notifications.paginator.num_pages }}</span>
+    
+    {% if notifications.has_next %}
+        <a href="?page={{ notifications.next_page_number }}&type={{ filter_type }}&notification_type={{ notification_type }}">Next</a>
+        <a href="?page={{ notifications.paginator.num_pages }}&type={{ filter_type }}&notification_type={{ notification_type }}">Last</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<script>
+function markAsRead(notificationId) {
+    fetch(`/notifications/${notificationId}/mark-read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+
+function markAllRead() {
+    if (confirm('Mark all notifications as read?')) {
+        fetch('/notifications/mark-all-read/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print Invoice {{ invoice.invoice_number }}</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f5f5f5;
+        }
+        .print-container {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+        }
+        .print-container h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .print-container p {
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.3s;
+        }
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        .btn-outline {
+            background-color: transparent;
+            color: #007bff;
+            border: 2px solid #007bff;
+        }
+        .btn-outline:hover {
+            background-color: #007bff;
+            color: white;
+        }
+        .loading {
+            display: none;
+            margin-top: 20px;
+        }
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="print-container">
+        <h2>Print Invoice {{ invoice.invoice_number }}</h2>
+        <p>Click the button below to open the invoice PDF and print it.</p>
+        
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="openAndPrint()">🖨️ Open & Print</button>
+            <a href="{{ pdf_url }}" target="_blank" class="btn btn-outline">📄 View PDF</a>
+            <a href="{% url 'invoice-list' %}" class="btn btn-secondary">Close</a>
+        </div>
+        
+        <div class="loading" id="loading">
+            <p>Opening PDF...</p>
+        </div>
+    </div>
+
+    <script>
+        function openAndPrint() {
+            var pdfUrl = "{{ pdf_url }}";
+            var loadingDiv = document.getElementById('loading');
+            
+            // Show loading message
+            loadingDiv.classList.add('show');
+            
+            // Open PDF in new window
+            var printWindow = window.open(pdfUrl, '_blank');
+            
+            if (printWindow) {
+                // Wait for PDF to load, then trigger print
+                printWindow.onload = function() {
+                    setTimeout(function() {
+                        try {
+                            printWindow.print();
+                            loadingDiv.classList.remove('show');
+                        } catch(e) {
+                            console.log('Print dialog may be blocked by browser');
+                            loadingDiv.classList.remove('show');
+                            alert('PDF opened. Please use the browser\'s print button (Ctrl+P or Cmd+P) to print.');
+                        }
+                    }, 1000);
+                };
+                
+                // Fallback: If onload doesn't fire, try after delay
+                setTimeout(function() {
+                    try {
+                        printWindow.print();
+                        loadingDiv.classList.remove('show');
+                    } catch(e) {
+                        // Print may be blocked, that's okay - user can print manually
+                        loadingDiv.classList.remove('show');
+                    }
+                }, 2000);
+            } else {
+                // Popup blocked
+                loadingDiv.classList.remove('show');
+                alert('Popup blocked. Please allow popups for this site, or click "View PDF" to open the invoice.');
+            }
+        }
+        
+        // Auto-trigger on page load
+        window.addEventListener('load', function() {
+            // Small delay to ensure page is ready
+            setTimeout(function() {
+                openAndPrint();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
+

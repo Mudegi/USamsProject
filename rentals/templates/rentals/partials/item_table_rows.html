@@ -1,0 +1,42 @@
+{% for item in items %}
+<tr>
+    <td data-label="Item Name">
+        <div style="font-weight: 500;">{{ item.name }}</div>
+    </td>
+    <td data-label="Category">
+        <span style="color: #6c757d; font-size: 14px;">{{ item.category }}</span>
+    </td>
+    <td data-label="Current Stock">
+        {% if item.current_stock <= item.low_stock_threshold %}
+            <span class="status-badge status-low">Low Stock ({{ item.current_stock }} {{ item.get_unit_of_measure_display }}{% if item.current_stock != 1 and item.unit_of_measure in 'piece,box,set,unit,pack,roll' %}s{% endif %})</span>
+        {% else %}
+            <span class="status-badge status-good">{{ item.current_stock }} {{ item.get_unit_of_measure_display }}{% if item.current_stock != 1 and item.unit_of_measure in 'piece,box,set,unit,pack,roll' %}s{% endif %} in stock</span>
+        {% endif %}
+        {% if function_bookings %}
+            {% for booking in function_bookings %}
+                {% if booking.item_id == item.id %}
+                <div style="margin-top: 6px; font-size: 12px; color: #667eea;">
+                    📅 Booked: {{ booking.function_name }} ({{ booking.function_date|date:"M d" }}) - x{{ booking.quantity }}
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </td>
+    <td data-label="Daily Rental Rate">
+        <span style="font-family: monospace; font-size: 14px;">${{ item.daily_rental_rate|floatformat:2 }} per {{ item.get_unit_of_measure_display }}</span>
+    </td>
+    <td data-label="Actions">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="{% url 'add-item-stock' item.id %}" class="btn btn-success" style="padding: 6px 10px; font-size: 12px;">
+                <span>📦</span> Stock
+            </a>
+            <a href="{% url 'edit-item' item.id %}" class="btn btn-primary" style="padding: 6px 10px; font-size: 12px;">
+                <span>✏️</span> Edit
+            </a>
+            <a href="{% url 'delete-item' item.id %}" class="btn btn-secondary" style="padding: 6px 10px; font-size: 12px; background-color: #dc3545;">
+                <span>🗑️</span>
+            </a>
+        </div>
+    </td>
+</tr>
+{% endfor %}

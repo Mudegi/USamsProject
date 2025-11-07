@@ -1,0 +1,14 @@
+{% comment %}
+Reusable loading button component
+
+Usage:
+{% include 'rentals/partials/loading_button.html' with button_text="Save" button_type="submit" button_class="btn-primary" %}
+{% endcomment %}
+
+<button type="{{ button_type|default:'submit' }}" 
+        class="{{ button_class|default:'btn-primary' }} btn-loading"
+        {% if button_id %}id="{{ button_id }}"{% endif %}
+        {% if onclick %}onclick="{{ onclick }}"{% endif %}>
+    <span class="btn-text">{{ button_text|default:"Submit" }}</span>
+</button>
+

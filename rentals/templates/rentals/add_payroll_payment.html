@@ -1,0 +1,213 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Add Payroll Payment{% endblock %}
+
+{% block content %}
+<h1>Add Payroll Payment</h1>
+
+<div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto;">
+    <form method="POST">
+        {% csrf_token %}
+        
+        <!-- Employee Selection -->
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Employee *</label>
+            <select name="employee" id="employee_select" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;" onchange="updateGrossPay()">
+                <option value="">Select Employee</option>
+                {% for employee in employees %}
+                <option value="{{ employee.id }}" data-pay-rate="{{ employee.pay_rate }}" data-pay-structure="{{ employee.pay_structure }}">
+                    {{ employee.name }} ({{ employee.role|default:"No Role" }}) - ${{ employee.pay_rate|floatformat:2 }}/{{ employee.get_pay_structure_display }}
+                </option>
+                {% endfor %}
+            </select>
+            <small style="color: #6c757d; font-size: 12px; margin-top: 4px; display: block;">Select an employee to auto-populate gross pay based on their pay rate</small>
+        </div>
+        
+        <!-- Payment Date -->
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payment Date *</label>
+            <input type="date" name="payment_date" value="{{ today|date:'Y-m-d' }}" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+        </div>
+        
+        <!-- Pay Period (Optional) -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #2c3e50;">Work Period (Optional)</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Period Start</label>
+                    <input type="date" name="pay_period_start" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Period End</label>
+                    <input type="date" name="pay_period_end" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payroll Period (Optional) -->
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payroll Period (Optional)</label>
+            <select name="payroll_period" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                <option value="">None</option>
+                {% for period in payroll_periods %}
+                <option value="{{ period.id }}">{{ period.period_name }} ({{ period.get_period_type_display }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Pay Calculation -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #e7f3ff; border-radius: 6px; border-left: 4px solid #007bff;">
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #2c3e50;">Pay Calculation</div>
+            <div style="display: grid; grid-template-columns: 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Gross Pay *</label>
+                    <input type="number" name="gross_pay" id="gross_pay" step="0.01" min="0" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;" oninput="calculateNetPay()">
+                    <small style="color: #6c757d; font-size: 12px; margin-top: 4px; display: block;" id="gross_pay_help">Enter gross pay or select an employee to auto-populate</small>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Tax Deduction</label>
+                        <input type="number" name="tax_deduction" step="0.01" min="0" value="0" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;" oninput="calculateNetPay()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Other Deductions</label>
+                        <input type="number" name="other_deductions" step="0.01" min="0" value="0" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;" oninput="calculateNetPay()">
+                    </div>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Deduction Notes</label>
+                    <textarea name="deduction_notes" rows="3" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px; resize: vertical;"></textarea>
+                </div>
+                <div style="padding: 12px; background: white; border-radius: 6px; border: 2px solid #28a745;">
+                    <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Net Pay (Calculated)</div>
+                    <div id="net_pay_display" style="font-size: 24px; font-weight: bold; color: #28a745;">$0.00</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Payment Information -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #fff3cd; border-radius: 6px; border-left: 4px solid #ffc107;">
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #2c3e50;">Payment Information</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payment Method *</label>
+                    <select name="payment_method" required style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="cash">Cash</option>
+                        <option value="check">Check</option>
+                        <option value="mobile_money">Mobile Money</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Payment Status *</label>
+                    <select name="payment_status" required style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                        <option value="pending">Pending</option>
+                        <option value="paid">Paid</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <small style="color: #6c757d; font-size: 12px;">Note: If marked as "Paid", an expense entry will be automatically created.</small>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Check Number</label>
+                    <input type="text" name="check_number" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Transaction Reference</label>
+                    <input type="text" name="transaction_reference" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notes -->
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Notes</label>
+            <textarea name="notes" rows="4" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; resize: vertical;"></textarea>
+        </div>
+        
+        <!-- Submit Buttons -->
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <a href="{% url 'payroll-list' %}" style="padding: 12px 24px; background: #6c757d; color: white; border-radius: 6px; text-decoration: none; font-weight: 500;">Cancel</a>
+            <button type="submit" style="padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 6px; font-weight: 500; cursor: pointer;">Create Payment</button>
+        </div>
+    </form>
+</div>
+
+<script>
+// Employee data from server
+const employeesData = {{ employees_data_json }};
+
+function updateGrossPay() {
+    const employeeSelect = document.getElementById('employee_select');
+    const grossPayInput = document.getElementById('gross_pay');
+    const grossPayHelp = document.getElementById('gross_pay_help');
+    const selectedOption = employeeSelect.options[employeeSelect.selectedIndex];
+    
+    if (selectedOption.value && selectedOption.dataset.payRate) {
+        const payRate = parseFloat(selectedOption.dataset.payRate);
+        const payStructure = selectedOption.dataset.payStructure;
+        
+        if (payRate > 0) {
+            // Auto-populate gross pay based on pay structure
+            let grossPay = payRate;
+            
+            if (payStructure === 'Daily') {
+                // For daily, calculate based on work period if provided
+                const periodStart = document.querySelector('input[name="pay_period_start"]').value;
+                const periodEnd = document.querySelector('input[name="pay_period_end"]').value;
+                
+                if (periodStart && periodEnd) {
+                    const start = new Date(periodStart);
+                    const end = new Date(periodEnd);
+                    const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                    grossPay = payRate * days;
+                    grossPayHelp.textContent = `Calculated: $${payRate.toFixed(2)}/day × ${days} days = $${grossPay.toFixed(2)}`;
+                } else {
+                    grossPayHelp.textContent = `Employee rate: $${payRate.toFixed(2)}/day. Enter work period dates to auto-calculate.`;
+                }
+            } else if (payStructure === 'Monthly') {
+                grossPayHelp.textContent = `Employee monthly rate: $${payRate.toFixed(2)}`;
+            } else {
+                // Per Function
+                grossPayHelp.textContent = `Employee rate: $${payRate.toFixed(2)}/function`;
+            }
+            
+            grossPayInput.value = grossPay.toFixed(2);
+            calculateNetPay();
+        }
+    } else {
+        grossPayHelp.textContent = 'Enter gross pay or select an employee to auto-populate';
+    }
+}
+
+function calculateNetPay() {
+    const grossPay = parseFloat(document.getElementById('gross_pay').value) || 0;
+    const taxDeduction = parseFloat(document.querySelector('input[name="tax_deduction"]').value) || 0;
+    const otherDeductions = parseFloat(document.querySelector('input[name="other_deductions"]').value) || 0;
+    const netPay = Math.max(0, grossPay - taxDeduction - otherDeductions);
+    document.getElementById('net_pay_display').textContent = '$' + netPay.toFixed(2);
+}
+
+// Auto-calculate when work period dates change (for daily employees)
+document.addEventListener('DOMContentLoaded', function() {
+    const periodStart = document.querySelector('input[name="pay_period_start"]');
+    const periodEnd = document.querySelector('input[name="pay_period_end"]');
+    
+    if (periodStart && periodEnd) {
+        periodStart.addEventListener('change', function() {
+            if (document.getElementById('employee_select').value) {
+                updateGrossPay();
+            }
+        });
+        periodEnd.addEventListener('change', function() {
+            if (document.getElementById('employee_select').value) {
+                updateGrossPay();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

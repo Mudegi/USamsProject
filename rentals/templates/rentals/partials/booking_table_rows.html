@@ -1,0 +1,85 @@
+{% load currency_filters %}
+<div class="table-responsive">
+<table>
+    <thead>
+        <tr>
+            <th>Booking #</th>
+            <th>Type</th>
+            <th>Customer/Function</th>
+            <th>Pickup Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+            <th>Deposit</th>
+            <th>Total</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+        <tr>
+            <td><a href="{% url 'booking-detail' booking.id %}">{{ booking.booking_number }}</a></td>
+            <td>{{ booking.get_booking_type_display }}</td>
+            <td>
+                {% if booking.booking_type == 'customer' %}
+                    {{ booking.customer.name }}
+                {% else %}
+                    {{ booking.function.name }}
+                {% endif %}
+            </td>
+            <td>{{ booking.scheduled_pickup_date }}</td>
+            <td>{{ booking.scheduled_return_date }}</td>
+            <td>
+                <span style="
+                    padding: 3px 8px;
+                    border-radius: 3px;
+                    {% if booking.status == 'pending' %}background: #fff3cd; color: #856404;
+                    {% elif booking.status == 'confirmed' %}background: #d1ecf1; color: #0c5460;
+                    {% elif booking.status == 'converted' %}background: #d4edda; color: #155724;
+                    {% elif booking.status == 'cancelled' %}background: #f8d7da; color: #721c24;
+                    {% else %}background: #e2e3e5; color: #383d41;{% endif %}
+                ">
+                    {{ booking.get_status_display }}
+                </span>
+            </td>
+            <td>{% get_currency_symbol booking %}{{ booking.deposit_amount|floatformat:2 }}</td>
+            <td>{% get_currency_symbol booking %}{{ booking.estimated_total_cost|floatformat:2 }}</td>
+            <td>
+                <a href="{% url 'booking-detail' booking.id %}">View</a>
+                {% if booking.status in 'pending,confirmed' %}
+                    | <a href="{% url 'convert-booking' booking.id %}">Convert</a>
+                    | <a href="{% url 'cancel-booking' booking.id %}">Cancel</a>
+                {% endif %}
+                {% if booking.converted_rental_order %}
+                    | <a href="{% url 'order-invoice' booking.converted_rental_order.id %}">View Order</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="9">No bookings found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if bookings.has_other_pages %}
+<div class="pagination" style="margin-top: 20px;">
+    <span class="step-links">
+        {% if bookings.has_previous %}
+            <a href="?page=1&status={{ status_filter }}&type={{ booking_type_filter }}&q={{ search_query }}">&laquo; first</a>
+            <a href="?page={{ bookings.previous_page_number }}&status={{ status_filter }}&type={{ booking_type_filter }}&q={{ search_query }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}.
+        </span>
+
+        {% if bookings.has_next %}
+            <a href="?page={{ bookings.next_page_number }}&status={{ status_filter }}&type={{ booking_type_filter }}&q={{ search_query }}">next</a>
+            <a href="?page={{ bookings.paginator.num_pages }}&status={{ status_filter }}&type={{ booking_type_filter }}&q={{ search_query }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endif %}
+

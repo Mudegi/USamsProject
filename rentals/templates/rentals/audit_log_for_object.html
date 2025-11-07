@@ -1,0 +1,168 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Audit Logs for {{ model_name }} #{{ object_id }}{% endblock %}
+
+{% block content %}
+<h1>Audit Logs</h1>
+<p class="subtitle">History for {{ model_name }} #{{ object_id }}</p>
+
+<div class="audit-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Changes</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in audit_logs %}
+            <tr>
+                <td>{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                <td>{{ log.username|default:"System" }}</td>
+                <td>
+                    <span class="action-badge action-{{ log.action }}">
+                        {{ log.get_action_display }}
+                    </span>
+                </td>
+                <td>
+                    <div class="changes-preview" title="{{ log.get_changes_display }}">
+                        {{ log.get_changes_display|truncatewords:8 }}
+                    </div>
+                </td>
+                <td>
+                    <a href="{% url 'audit-log-detail' log.id %}" class="btn-link">View Details</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 40px;">
+                    No audit logs found for this object.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if audit_logs.has_other_pages %}
+<div class="pagination">
+    {% if audit_logs.has_previous %}
+        <a href="?page=1">First</a>
+        <a href="?page={{ audit_logs.previous_page_number }}">Previous</a>
+    {% endif %}
+    
+    <span>Page {{ audit_logs.number }} of {{ audit_logs.paginator.num_pages }}</span>
+    
+    {% if audit_logs.has_next %}
+        <a href="?page={{ audit_logs.next_page_number }}">Next</a>
+        <a href="?page={{ audit_logs.paginator.num_pages }}">Last</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'audit-log-list' %}" class="btn-secondary">Back to All Audit Logs</a>
+</div>
+
+<style>
+.audit-table {
+    width: 100%;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.audit-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.audit-table thead {
+    background: #34495e;
+    color: white;
+}
+
+.audit-table th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.audit-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.audit-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.action-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.action-create {
+    background: #d4edda;
+    color: #155724;
+}
+
+.action-update {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.action-delete {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.action-view {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.changes-preview {
+    max-width: 400px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #666;
+}
+
+.btn-link {
+    color: #3498db;
+    text-decoration: none;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
+.btn-secondary {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #95a5a6;
+    color: white;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.btn-secondary:hover {
+    background: #7f8c8d;
+}
+</style>
+
+{% endblock %}
+

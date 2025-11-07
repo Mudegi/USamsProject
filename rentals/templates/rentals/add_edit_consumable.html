@@ -1,0 +1,47 @@
+{% extends 'rentals/base.html' %}
+{% block title %}{% if consumable %}Edit Consumable{% else %}Add Consumable{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: auto; background: #fff; padding: 20px;">
+    <a href="{% url 'consumable-list' %}">&larr; Back to Consumables List</a>
+    <h1>{% if consumable %}Edit {{ consumable.name }}{% else %}Add New Consumable Type{% endif %}</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Name:</label>
+            <input type="text" name="name" value="{{ consumable.name }}" required style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Category:</label>
+            <input type="text" name="category" value="{{ consumable.category }}" required style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Unit of Measure:</label>
+            <select name="unit_of_measure" required style="width: 100%; padding: 8px;">
+                <option value="piece" {% if consumable.unit_of_measure == 'piece' or not consumable %}selected{% endif %}>Piece</option>
+                <option value="kg" {% if consumable.unit_of_measure == 'kg' %}selected{% endif %}>Kilogram</option>
+                <option value="g" {% if consumable.unit_of_measure == 'g' %}selected{% endif %}>Gram</option>
+                <option value="l" {% if consumable.unit_of_measure == 'l' %}selected{% endif %}>Liter</option>
+                <option value="ml" {% if consumable.unit_of_measure == 'ml' %}selected{% endif %}>Milliliter</option>
+                <option value="m" {% if consumable.unit_of_measure == 'm' %}selected{% endif %}>Meter</option>
+                <option value="cm" {% if consumable.unit_of_measure == 'cm' %}selected{% endif %}>Centimeter</option>
+                <option value="sqm" {% if consumable.unit_of_measure == 'sqm' %}selected{% endif %}>Square Meter</option>
+                <option value="box" {% if consumable.unit_of_measure == 'box' %}selected{% endif %}>Box</option>
+                <option value="set" {% if consumable.unit_of_measure == 'set' %}selected{% endif %}>Set</option>
+                <option value="pack" {% if consumable.unit_of_measure == 'pack' %}selected{% endif %}>Pack</option>
+                <option value="bottle" {% if consumable.unit_of_measure == 'bottle' %}selected{% endif %}>Bottle</option>
+                <option value="bag" {% if consumable.unit_of_measure == 'bag' %}selected{% endif %}>Bag</option>
+                <option value="roll" {% if consumable.unit_of_measure == 'roll' %}selected{% endif %}>Roll</option>
+            </select>
+        </div>
+        {% if not consumable %} {# Only show initial stock field when adding #}
+        <div style="margin-bottom: 15px;">
+            <label>Initial Stock:</label>
+            <input type="number" name="current_stock" value="0" min="0" required style="width: 100%; padding: 8px;">
+        </div>
+        {% endif %}
+        <button type="submit">{% if consumable %}Update Consumable{% else %}Save Consumable{% endif %}</button>
+    </form>
+</div>
+{% endblock %}

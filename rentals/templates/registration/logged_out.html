@@ -1,0 +1,16 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Logged Out{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 40px auto; padding: 30px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; border-radius: 8px;">
+    <h2>Logged Out</h2>
+    {% if request.GET.timeout == '1' %}
+    <p style="color: #d9534f;">Your session has expired due to inactivity.</p>
+    <p>For security reasons, you are automatically logged out after 10 minutes of inactivity.</p>
+    {% else %}
+    <p>You have been successfully logged out.</p>
+    {% endif %}
+    <p><a href="{% url 'login' %}">Log back in?</a></p>
+</div>
+{% endblock %}

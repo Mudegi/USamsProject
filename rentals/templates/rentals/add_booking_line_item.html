@@ -1,0 +1,408 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Add Item to Booking{% endblock %}
+
+{% block content %}
+<h1>Add Item to Booking {{ booking.booking_number }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 20px;">
+        <label for="{{ form.item_type.id_for_label }}">Item Type *</label>
+        {{ form.item_type }}
+        {% if form.item_type.errors %}
+            <div style="color: red;">{{ form.item_type.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div id="item_field" style="margin-bottom: 20px; display: none;">
+        <label>Inventory Item *</label>
+        <div style="position: relative;">
+            <input type="text" 
+                   id="item-search" 
+                   placeholder="Search items by name..."
+                   autocomplete="off"
+                   style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;">
+            <input type="hidden" name="item" id="id_item" required>
+            <div id="item-selected" style="display: none; margin-top: 10px; padding: 10px; background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px;">
+                <span id="item-selected-name"></span>
+                <button type="button" onclick="clearItemSelection()" style="margin-left: 10px; padding: 2px 8px; background-color: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">Clear</button>
+            </div>
+            <div id="item-results" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #ced4da; border-radius: 4px; max-height: 300px; overflow-y: auto; z-index: 1000; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 2px; width: 100%;"></div>
+        </div>
+        {% if form.item.errors %}
+            <div style="color: red;">{{ form.item.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div id="asset_field" style="margin-bottom: 20px; display: none;">
+        <label>Serialized Asset *</label>
+        <div style="position: relative;">
+            <input type="text" 
+                   id="asset-search" 
+                   placeholder="Search assets by name or serial number..."
+                   autocomplete="off"
+                   style="width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;">
+            <input type="hidden" name="asset" id="id_asset" required>
+            <div id="asset-selected" style="display: none; margin-top: 10px; padding: 10px; background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px;">
+                <span id="asset-selected-name"></span>
+                <button type="button" onclick="clearAssetSelection()" style="margin-left: 10px; padding: 2px 8px; background-color: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px;">Clear</button>
+            </div>
+            <div id="asset-results" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #ced4da; border-radius: 4px; max-height: 300px; overflow-y: auto; z-index: 1000; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 2px; width: 100%;"></div>
+        </div>
+        {% if form.asset.errors %}
+            <div style="color: red;">{{ form.asset.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div id="quantity_field" style="margin-bottom: 20px; display: none;">
+        <label for="{{ form.quantity.id_for_label }}">Quantity *</label>
+        {{ form.quantity }}
+        {% if form.quantity.errors %}
+            <div style="color: red;">{{ form.quantity.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label>Estimated Rental Days *</label>
+        <div style="padding: 12px; background-color: #e9ecef; border: 1px solid #ced4da; border-radius: 4px; margin-bottom: 5px;">
+            <strong style="font-size: 16px; color: #495057;">{{ calculated_rental_days }} day(s)</strong>
+            <small style="display: block; color: #6c757d; margin-top: 5px;">
+                Calculated from {{ booking.scheduled_pickup_date|date:"M d, Y" }} to {{ booking.scheduled_return_date|date:"M d, Y" }}
+            </small>
+        </div>
+        <input type="hidden" name="estimated_rental_days" value="{{ calculated_rental_days }}" id="id_estimated_rental_days">
+        {% if form.estimated_rental_days.errors %}
+            <div style="color: red;">{{ form.estimated_rental_days.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+    </div>
+    
+    <button type="submit" style="padding: 10px 20px; background-color: #28a745; color: white; border: none; cursor: pointer; border-radius: 5px;">
+        Add Item
+    </button>
+    <a href="{% url 'booking-detail' booking.id %}" style="padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">
+        Cancel
+    </a>
+</form>
+
+<style>
+    .search-result-item {
+        padding: 10px;
+        border-bottom: 1px solid #e9ecef;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .search-result-item:hover {
+        background-color: #f8f9fa;
+    }
+    .search-result-item:last-child {
+        border-bottom: none;
+    }
+    .result-name {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 4px;
+    }
+    .result-detail {
+        font-size: 12px;
+        color: #6c757d;
+    }
+    .no-results {
+        padding: 15px;
+        text-align: center;
+        color: #6c757d;
+    }
+    #item-results.active, #asset-results.active {
+        display: block !important;
+    }
+    #item-results, #asset-results {
+        display: none;
+    }
+</style>
+
+<script>
+let itemSearchTimeout;
+let assetSearchTimeout;
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function toggleLineItemFields(select) {
+    const itemType = select.value;
+    const itemField = document.getElementById('item_field');
+    const assetField = document.getElementById('asset_field');
+    const quantityField = document.getElementById('quantity_field');
+    
+    // Clear selections when switching
+    clearItemSelection();
+    clearAssetSelection();
+    
+    if (itemType === 'item') {
+        itemField.style.display = 'block';
+        assetField.style.display = 'none';
+        quantityField.style.display = 'block';
+        document.getElementById('id_item').required = true;
+        document.getElementById('id_asset').required = false;
+    } else if (itemType === 'asset') {
+        itemField.style.display = 'none';
+        assetField.style.display = 'block';
+        quantityField.style.display = 'none';
+        document.getElementById('id_item').required = false;
+        document.getElementById('id_asset').required = true;
+    } else {
+        itemField.style.display = 'none';
+        assetField.style.display = 'none';
+        quantityField.style.display = 'none';
+    }
+}
+
+// Item search
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('id_item_type');
+    if (select) {
+        toggleLineItemFields(select);
+        select.addEventListener('change', function() { toggleLineItemFields(this); });
+    }
+    
+    // Item search
+    const itemSearch = document.getElementById('item-search');
+    if (itemSearch) {
+        itemSearch.addEventListener('input', function(e) {
+            clearTimeout(itemSearchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length < 2) {
+                document.getElementById('item-results').classList.remove('active');
+                return;
+            }
+            
+            itemSearchTimeout = setTimeout(() => {
+                searchItems(query);
+            }, 300);
+        });
+    }
+    
+    // Asset search
+    const assetSearch = document.getElementById('asset-search');
+    if (assetSearch) {
+        assetSearch.addEventListener('input', function(e) {
+            clearTimeout(assetSearchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length < 2) {
+                document.getElementById('asset-results').classList.remove('active');
+                return;
+            }
+            
+            assetSearchTimeout = setTimeout(() => {
+                searchAssets(query);
+            }, 300);
+        });
+    }
+    
+    // Close search results when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('#item_field')) {
+            document.getElementById('item-results').classList.remove('active');
+        }
+        if (!e.target.closest('#asset_field')) {
+            document.getElementById('asset-results').classList.remove('active');
+        }
+    });
+});
+
+function searchItems(query) {
+    const url = `{% url 'add-booking-line-item' booking.id %}?type=item&q=${encodeURIComponent(query)}`;
+    console.log('Searching items:', url); // Debug log
+    
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        console.log('Response status:', response.status); // Debug log
+        console.log('Response content-type:', response.headers.get('content-type')); // Debug log
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        // Check if response is JSON
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            return response.json();
+        } else {
+            // If not JSON, try to get text first to see what we got
+            return response.text().then(text => {
+                console.error('Response is not JSON. Got:', text.substring(0, 200));
+                throw new Error('Response is not JSON');
+            });
+        }
+    })
+    .then(data => {
+        console.log('Search results:', data); // Debug log
+        console.log('Results array:', data.results); // Debug log
+        console.log('Results type:', typeof data.results);
+        console.log('Results is array?', Array.isArray(data.results));
+        
+        const resultsDiv = document.getElementById('item-results');
+        if (!resultsDiv) {
+            console.error('item-results div not found');
+            return;
+        }
+        
+        resultsDiv.innerHTML = '';
+        
+        // Check if we have valid results
+        if (!data || !data.results || !Array.isArray(data.results) || data.results.length === 0) {
+            console.log('No results found or empty array');
+            resultsDiv.innerHTML = '<div class="no-results">No items found</div>';
+            resultsDiv.classList.add('active');
+            resultsDiv.style.display = 'block';
+            return;
+        }
+        
+        console.log('Processing', data.results.length, 'results');
+        data.results.forEach((item, index) => {
+            console.log('Item', index, ':', item);
+            if (!item || !item.id) {
+                console.warn('Invalid item at index', index, item);
+                return;
+            }
+            const resultItem = document.createElement('div');
+            resultItem.className = 'search-result-item';
+            resultItem.innerHTML = `
+                <div class="result-name">${escapeHtml(item.name || 'Unnamed Item')}</div>
+                <div class="result-detail">
+                    Category: ${escapeHtml(item.category || 'N/A')} | 
+                    Rate: $${escapeHtml(item.daily_rate || '0.00')}/day | 
+                    Stock: ${item.stock !== undefined ? item.stock : 'N/A'}
+                </div>
+            `;
+            resultItem.onclick = () => {
+                console.log('Selecting item:', item.id, item.name);
+                selectItem(item.id, item.name);
+            };
+            resultsDiv.appendChild(resultItem);
+        });
+        
+        console.log('Showing results div with', resultsDiv.children.length, 'items');
+        resultsDiv.classList.add('active');
+        resultsDiv.style.display = 'block';
+        
+        // Force show the results
+        setTimeout(() => {
+            resultsDiv.style.display = 'block';
+            console.log('Results div display style:', resultsDiv.style.display);
+            console.log('Results div computed display:', window.getComputedStyle(resultsDiv).display);
+        }, 10);
+    })
+    .catch(error => {
+        console.error('Error searching items:', error);
+        const resultsDiv = document.getElementById('item-results');
+        resultsDiv.innerHTML = '<div class="no-results" style="color: red;">Error: ' + escapeHtml(error.message) + '</div>';
+        resultsDiv.classList.add('active');
+    });
+}
+
+function searchAssets(query) {
+    const url = `{% url 'add-booking-line-item' booking.id %}?type=asset&q=${encodeURIComponent(query)}`;
+    console.log('Searching assets:', url); // Debug log
+    
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        console.log('Response status:', response.status); // Debug log
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Search results:', data); // Debug log
+        const resultsDiv = document.getElementById('asset-results');
+        if (!resultsDiv) {
+            console.error('asset-results div not found');
+            return;
+        }
+        
+        resultsDiv.innerHTML = '';
+        
+        if (!data || !data.results || data.results.length === 0) {
+            resultsDiv.innerHTML = '<div class="no-results">No assets found</div>';
+            resultsDiv.classList.add('active');
+            return;
+        }
+        
+        data.results.forEach(asset => {
+            const resultItem = document.createElement('div');
+            resultItem.className = 'search-result-item';
+            resultItem.innerHTML = `
+                <div class="result-name">${escapeHtml(asset.name || '')}</div>
+                <div class="result-detail">
+                    Serial: ${escapeHtml(asset.serial_number || 'N/A')} | 
+                    Rate: $${escapeHtml(asset.daily_rate || '0.00')}/day
+                </div>
+            `;
+            resultItem.onclick = () => selectAsset(asset.id, asset.name, asset.serial_number);
+            resultsDiv.appendChild(resultItem);
+        });
+        
+        resultsDiv.classList.add('active');
+    })
+    .catch(error => {
+        console.error('Error searching assets:', error);
+        const resultsDiv = document.getElementById('asset-results');
+        resultsDiv.innerHTML = '<div class="no-results" style="color: red;">Error: ' + escapeHtml(error.message) + '</div>';
+        resultsDiv.classList.add('active');
+    });
+}
+
+function selectItem(id, name) {
+    document.getElementById('id_item').value = id;
+    document.getElementById('item-selected-name').textContent = name;
+    document.getElementById('item-selected').style.display = 'block';
+    document.getElementById('item-search').value = name;
+    document.getElementById('item-results').classList.remove('active');
+}
+
+function selectAsset(id, name, serialNumber) {
+    document.getElementById('id_asset').value = id;
+    document.getElementById('asset-selected-name').textContent = `${name} (${serialNumber})`;
+    document.getElementById('asset-selected').style.display = 'block';
+    document.getElementById('asset-search').value = `${name} (${serialNumber})`;
+    document.getElementById('asset-results').classList.remove('active');
+}
+
+function clearItemSelection() {
+    document.getElementById('id_item').value = '';
+    document.getElementById('item-search').value = '';
+    document.getElementById('item-selected').style.display = 'none';
+    document.getElementById('item-results').classList.remove('active');
+}
+
+function clearAssetSelection() {
+    document.getElementById('id_asset').value = '';
+    document.getElementById('asset-search').value = '';
+    document.getElementById('asset-selected').style.display = 'none';
+    document.getElementById('asset-results').classList.remove('active');
+}
+</script>
+{% endblock %}
+

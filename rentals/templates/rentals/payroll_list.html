@@ -1,0 +1,135 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Payroll Payments{% endblock %}
+
+{% block content %}
+<h1>Payroll Payments</h1>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <a href="{% url 'add-payroll-payment' %}" style="padding: 10px 20px; background: #007bff; color: white; border-radius: 6px; text-decoration: none; font-weight: 500;">➕ Add Payment</a>
+    <a href="{% url 'payroll-dashboard' %}" style="padding: 10px 20px; background: #6c757d; color: white; border-radius: 6px; text-decoration: none; font-weight: 500;">📊 Dashboard</a>
+</div>
+
+<!-- Filters -->
+<div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px;">
+    <form method="GET" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Search</label>
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Employee name, notes..." style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Employee</label>
+            <select name="employee" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                <option value="">All Employees</option>
+                {% for employee in employees %}
+                <option value="{{ employee.id }}" {% if selected_employee == employee.id|stringformat:"s" %}selected{% endif %}>{{ employee.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Status</label>
+            <select name="status" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+                <option value="">All Statuses</option>
+                <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="paid" {% if selected_status == 'paid' %}selected{% endif %}>Paid</option>
+                <option value="cancelled" {% if selected_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+        </div>
+        
+        <div>
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+        </div>
+        
+        <div style="display: flex; align-items: flex-end; gap: 10px;">
+            <button type="submit" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500;">Filter</button>
+            <a href="{% url 'payroll-list' %}" style="padding: 10px 20px; background: #6c757d; color: white; border-radius: 6px; text-decoration: none; font-weight: 500;">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Summary -->
+<div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+        <div>
+            <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Total Amount</div>
+            <div style="font-size: 24px; font-weight: bold; color: #007bff;">${{ total_amount|floatformat:2 }}</div>
+        </div>
+        <div>
+            <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Payment Count</div>
+            <div style="font-size: 24px; font-weight: bold; color: #2c3e50;">{{ payment_count }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Payments Table -->
+<div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow-x: auto;">
+    {% if payments %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Date</th>
+                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Employee</th>
+                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #2c3e50;">Gross Pay</th>
+                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #2c3e50;">Deductions</th>
+                    <th style="padding: 12px; text-align: right; font-weight: 600; color: #2c3e50;">Net Pay</th>
+                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Method</th>
+                    <th style="padding: 12px; text-align: left; font-weight: 600; color: #2c3e50;">Status</th>
+                    <th style="padding: 12px; text-align: center; font-weight: 600; color: #2c3e50;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 12px; color: #495057;">{{ payment.payment_date|date:"M d, Y" }}</td>
+                    <td style="padding: 12px; color: #495057; font-weight: 500;">{{ payment.employee.name }}</td>
+                    <td style="padding: 12px; text-align: right; color: #495057;">${{ payment.gross_pay|floatformat:2 }}</td>
+                    <td style="padding: 12px; text-align: right; color: #dc3545;">${{ payment.total_deductions|floatformat:2 }}</td>
+                    <td style="padding: 12px; text-align: right; color: #007bff; font-weight: 600;">${{ payment.net_pay|floatformat:2 }}</td>
+                    <td style="padding: 12px; color: #495057;">{{ payment.get_payment_method_display }}</td>
+                    <td style="padding: 12px;">
+                        <span style="display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500;
+                            {% if payment.payment_status == 'paid' %}background: #d4edda; color: #155724;
+                            {% elif payment.payment_status == 'pending' %}background: #fff3cd; color: #856404;
+                            {% else %}background: #f8d7da; color: #721c24;{% endif %}">
+                            {{ payment.get_payment_status_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px; text-align: center;">
+                        <a href="{% url 'payroll-detail' payment.id %}" style="color: #007bff; text-decoration: none; margin-right: 10px;">View</a>
+                        <a href="{% url 'edit-payroll-payment' payment.id %}" style="color: #28a745; text-decoration: none;">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div style="margin-top: 20px; display: flex; justify-content: center; gap: 10px;">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_employee %}&employee={{ selected_employee }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}" 
+               style="padding: 8px 16px; background: #007bff; color: white; border-radius: 6px; text-decoration: none;">Previous</a>
+            {% endif %}
+            
+            <span style="padding: 8px 16px; color: #495057;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_employee %}&employee={{ selected_employee }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}" 
+               style="padding: 8px 16px; background: #007bff; color: white; border-radius: 6px; text-decoration: none;">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    {% else %}
+        <p style="text-align: center; padding: 40px; color: #6c757d;">No payroll payments found.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

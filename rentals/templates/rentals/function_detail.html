@@ -1,0 +1,853 @@
+{% extends 'rentals/base.html' %}
+{% block title %}{{ function.name }}{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .page-header {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .back-link {
+        color: #6c757d;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 15px;
+        font-size: 14px;
+    }
+    .back-link:hover {
+        color: #4CAF50;
+    }
+    .page-title {
+        color: #2c3e50;
+        font-size: 24px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+    .status-scheduled { background: #e3f2fd; color: #1976d2; }
+    .status-in-progress { background: #fff3e0; color: #f57c00; }
+    .status-completed { background: #e8f5e9; color: #4caf50; }
+    .status-cancelled { background: #ffebee; color: #d32f2f; }
+    
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+    }
+    .section-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .section-header {
+        padding: 15px 20px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .section-title {
+        font-size: 18px;
+        color: #2c3e50;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .section-content {
+        padding: 20px;
+    }
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    .info-item {
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 6px;
+    }
+    .info-label {
+        color: #6c757d;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+    .info-value {
+        color: #2c3e50;
+        font-weight: 500;
+    }
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+    }
+    .btn-primary {
+        background: #4CAF50;
+        color: white;
+    }
+    .btn-primary:hover {
+        background: #45a049;
+        transform: translateY(-1px);
+    }
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-1px);
+    }
+    .assignment-list {
+        display: grid;
+        gap: 10px;
+    }
+    .assignment-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        transition: all 0.3s;
+    }
+    .assignment-item:hover {
+        background: #e9ecef;
+    }
+    .assignment-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .employee-avatar {
+        width: 32px;
+        height: 32px;
+        background: #4CAF50;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 500;
+    }
+    .employee-details {
+        font-size: 14px;
+    }
+    .employee-name {
+        color: #2c3e50;
+        font-weight: 500;
+    }
+    .employee-role {
+        color: #6c757d;
+        font-size: 12px;
+    }
+    .assignment-status {
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 12px;
+    }
+    .status-assigned { background: #e3f2fd; color: #1976d2; }
+    .status-confirmed { background: #fff3e0; color: #f57c00; }
+    .status-completed { background: #e8f5e9; color: #4caf50; }
+    .status-no-show { background: #ffebee; color: #d32f2f; }
+    .status-cancelled { background: #fafafa; color: #757575; }
+    
+    .issue-list {
+        display: grid;
+        gap: 10px;
+    }
+    .issue-item {
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border-left: 4px solid;
+    }
+    .severity-low { border-color: #4caf50; }
+    .severity-medium { border-color: #ff9800; }
+    .severity-high { border-color: #f44336; }
+    .severity-critical { border-color: #d32f2f; }
+    .issue-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .issue-title {
+        font-weight: 500;
+        color: #2c3e50;
+    }
+    .issue-meta {
+        font-size: 12px;
+        color: #6c757d;
+    }
+    .issue-description {
+        color: #495057;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    .issue-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+    }
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+    .modal.active {
+        display: flex;
+    }
+    .modal-content {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 500px;
+        position: relative;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .modal-title {
+        font-size: 18px;
+        color: #2c3e50;
+        margin: 0;
+    }
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #6c757d;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-label {
+        display: block;
+        margin-bottom: 5px;
+        color: #495057;
+        font-weight: 500;
+    }
+    .form-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    .form-input:focus {
+        border-color: #4CAF50;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(76,175,80,0.25);
+    }
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <a href="{% url 'function-list' %}" class="back-link">
+            ← Back to Functions
+        </a>
+        <div class="page-title">
+            <h1>{{ function.name }}</h1>
+            <span class="status-badge status-{{ function.status|lower }}">
+                {{ function.status }}
+            </span>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="main-content">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>📋</span> Function Details
+                    </h2>
+                    <a href="{% url 'function-edit' function.id %}" class="btn btn-secondary">
+                        <span>✏️</span> Edit
+                    </a>
+                </div>
+                <div class="section-content">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Date</div>
+                            <div class="info-value">{{ function.date|date:"M d, Y" }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Time</div>
+                            <div class="info-value">{{ function.time|time:"g:i A" }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Location</div>
+                            <div class="info-value">{{ function.location }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Client</div>
+                            <div class="info-value">{{ function.client_name }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Contact</div>
+                            <div class="info-value">{{ function.client_contact }}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Created</div>
+                            <div class="info-value">{{ function.created_at|date:"M d, Y" }}</div>
+                        </div>
+                    </div>
+
+                    {% if function.notes %}
+                    <div style="margin-top: 20px;">
+                        <div class="info-label">Notes</div>
+                        <div style="white-space: pre-wrap; color: #495057; font-size: 14px;">{{ function.notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="section-card" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>👥</span> Staff Assignments
+                    </h2>
+                    <button class="btn btn-primary" onclick="showAssignmentModal()">
+                        <span>+</span> Add Assignment
+                    </button>
+                </div>
+                <div class="section-content">
+                    <div class="assignment-list">
+                        {% for assignment in function.assignments.all %}
+                            <div class="assignment-item">
+                                <div class="assignment-info">
+                                    <div class="employee-avatar">
+                                        {{ assignment.employee.name|make_list|first|upper }}
+                                    </div>
+                                    <div class="employee-details">
+                                        <div class="employee-name">{{ assignment.employee.name }}</div>
+                                        <div class="employee-role">{{ assignment.role.name }}</div>
+                                    </div>
+                                </div>
+                                <span class="assignment-status status-{{ assignment.status|lower }}">
+                                    {{ assignment.status }}
+                                </span>
+                            </div>
+                        {% empty %}
+                            <p style="color: #6c757d; text-align: center;">No assignments yet</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>📦</span> Items & Assets
+                    </h2>
+                    <div style="display: flex; gap: 8px;">
+                        {% if has_dispatchable_items %}
+                            <a href="{% url 'function-dispatch-items' function.id %}" class="btn" style="background: #17a2b8; color: white;">
+                                <span>🚚</span> Dispatch Items
+                            </a>
+                        {% endif %}
+                        {% if has_returnable_items %}
+                            <a href="{% url 'function-bulk-return' function.id %}" class="btn" style="background: #28a745; color: white;">
+                                <span>↩️</span> Return All
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'function-add-item' function.id %}" class="btn btn-primary">
+                            <span>+</span> Add Item/Asset
+                        </a>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <div class="assignment-list">
+                        {% for assignment in item_assignments %}
+                            <div class="assignment-item">
+                                <div class="assignment-info">
+                                    <div class="employee-avatar" style="background: {% if assignment.item_type == 'item' %}#f39c12{% else %}#3498db{% endif %};">
+                                        {% if assignment.item_type == 'item' %}📦{% else %}🔧{% endif %}
+                                    </div>
+                                    <div class="employee-details">
+                                        <div class="employee-name">
+                                            {{ assignment.get_item_name }}{% if assignment.item_type == 'item' %} (x{{ assignment.quantity }}){% endif %}
+                                        </div>
+                                        <div class="employee-role" style="font-size: 12px;">
+                                            {% if assignment.item_type == 'item' %}
+                                                Inventory Item
+                                            {% else %}
+                                                Serialized Asset
+                                            {% endif %}
+                                            {% if not assignment.is_available %}
+                                                <span style="color: #dc3545; margin-left: 8px;">⚠️ Not Available</span>
+                                            {% endif %}
+                                        </div>
+                                        {% if assignment.notes %}
+                                            <div style="font-size: 12px; color: #6c757d; margin-top: 4px;">
+                                                {{ assignment.notes|truncatewords:10 }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <span class="assignment-status status-{{ assignment.status|lower }}">
+                                        {{ assignment.get_status_display }}
+                                    </span>
+                                    {% if assignment.status == 'dispatched' and assignment.dispatched_at %}
+                                        <span style="font-size: 11px; color: #6c757d;">
+                                            Dispatched: {{ assignment.dispatched_at|date:"M d, g:i A" }}
+                                        </span>
+                                    {% endif %}
+                                    {% if assignment.status == 'booked' or assignment.status == 'dispatched' %}
+                                        <a href="{% url 'function-return-item' function.id assignment.id %}" 
+                                           style="padding: 4px 8px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">
+                                            Return
+                                        </a>
+                                    {% endif %}
+                                    <a href="{% url 'function-remove-item' function.id assignment.id %}" 
+                                       style="padding: 4px 8px; background: #dc3545; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;"
+                                       onclick="return confirm('Remove this item/asset from the function?')">
+                                        Remove
+                                    </a>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p style="color: #6c757d; text-align: center;">No items/assets assigned yet</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Summary Section -->
+            <div class="section-card" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>💰</span> Financial Summary
+                    </h2>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{% url 'function-record-revenue' function.id %}" class="btn" style="background: #28a745; color: white;">
+                            <span>💵</span> Record Revenue
+                        </a>
+                        <a href="{% url 'function-add-expense' function.id %}" class="btn btn-primary">
+                            <span>💰</span> Add Expense
+                        </a>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <div class="info-grid">
+                        <div class="info-item" style="background: #e8f5e9;">
+                            <div class="info-label">Total Revenue</div>
+                            <div class="info-value" style="color: #28a745; font-size: 20px; font-weight: 600;">
+                                ${{ function.total_revenue|floatformat:2 }}
+                            </div>
+                            {% if function.revenue_paid %}
+                                <div style="font-size: 11px; color: #28a745; margin-top: 4px;">✓ Paid</div>
+                            {% else %}
+                                <div style="font-size: 11px; color: #dc3545; margin-top: 4px;">Unpaid</div>
+                            {% endif %}
+                        </div>
+                        <div class="info-item" style="background: #ffebee;">
+                            <div class="info-label">Total Expenses</div>
+                            <div class="info-value" style="color: #dc3545; font-size: 20px; font-weight: 600;">
+                                ${{ function.total_expenses|floatformat:2 }}
+                            </div>
+                        </div>
+                        <div class="info-item" style="background: {% if function.net_profit >= 0 %}#e3f2fd{% else %}#fff3e0{% endif %}; grid-column: span 2;">
+                            <div class="info-label">Net Profit</div>
+                            <div class="info-value" style="color: {% if function.net_profit >= 0 %}#1976d2{% else %}#f57c00{% endif %}; font-size: 24px; font-weight: 700;">
+                                ${{ function.net_profit|floatformat:2 }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expenses Section -->
+            {% if expenses %}
+            <div class="section-card" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>💰</span> Expenses ({{ expenses.count }})
+                    </h2>
+                </div>
+                <div class="section-content">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8f9fa;">
+                                <th style="padding: 10px; text-align: left; border-bottom: 2px solid #dee2e6;">Date</th>
+                                <th style="padding: 10px; text-align: left; border-bottom: 2px solid #dee2e6;">Type</th>
+                                <th style="padding: 10px; text-align: left; border-bottom: 2px solid #dee2e6;">Description</th>
+                                <th style="padding: 10px; text-align: right; border-bottom: 2px solid #dee2e6;">Amount</th>
+                                <th style="padding: 10px; text-align: center; border-bottom: 2px solid #dee2e6;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in expenses %}
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="padding: 10px;">{{ expense.expense_date|date:"M d, Y" }}</td>
+                                <td style="padding: 10px;">{{ expense.get_expense_type_display }}</td>
+                                <td style="padding: 10px;">{{ expense.description|truncatewords:10 }}</td>
+                                <td style="padding: 10px; text-align: right; font-weight: 600; color: #dc3545;">
+                                    ${{ expense.amount|floatformat:2 }}
+                                </td>
+                                <td style="padding: 10px; text-align: center;">
+                                    <form method="POST" action="{% url 'function-delete-expense' function.id expense.id %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" onclick="return confirm('Delete this expense?')" 
+                                                style="background: #dc3545; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Checklist Section -->
+            <div class="section-card" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>✅</span> Pre-Function Checklist
+                    </h2>
+                    <a href="{% url 'function-add-checklist-item' function.id %}" class="btn btn-primary">
+                        <span>➕</span> Add Item
+                    </a>
+                </div>
+                <div class="section-content">
+                    {% if checklist_items %}
+                        <div style="margin-bottom: 15px;">
+                            <div style="background: #e3f2fd; padding: 10px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                                <span style="color: #1976d2; font-weight: 500;">Progress</span>
+                                <span style="color: #1976d2; font-weight: 600;">{{ checklist_completion_percentage|floatformat:0 }}%</span>
+                            </div>
+                            <div style="background: #e0e0e0; height: 8px; border-radius: 4px; margin-top: 8px; overflow: hidden;">
+                                <div style="background: #4caf50; height: 100%; width: {{ checklist_completion_percentage }}%; transition: width 0.3s;"></div>
+                            </div>
+                        </div>
+                        <div class="checklist-list">
+                            {% for item in checklist_items %}
+                            <div style="display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #eee; gap: 12px;">
+                                <a href="{% url 'function-toggle-checklist-item' function.id item.id %}" 
+                                   style="text-decoration: none; font-size: 24px;">
+                                    {% if item.is_completed %}
+                                        <span style="color: #4caf50;">✓</span>
+                                    {% else %}
+                                        <span style="color: #ccc;">○</span>
+                                    {% endif %}
+                                </a>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 500; {% if item.is_completed %}text-decoration: line-through; color: #6c757d;{% endif %}">
+                                        {{ item.item_text }}
+                                    </div>
+                                    {% if item.is_completed and item.completed_by %}
+                                        <div style="font-size: 11px; color: #6c757d; margin-top: 4px;">
+                                            Completed by {{ item.completed_by.get_full_name|default:item.completed_by.username }} 
+                                            on {{ item.completed_at|date:"M d, g:i A" }}
+                                        </div>
+                                    {% endif %}
+                                    {% if item.notes %}
+                                        <div style="font-size: 12px; color: #6c757d; margin-top: 4px;">
+                                            {{ item.notes }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <form method="POST" action="{% url 'function-delete-checklist-item' function.id item.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" onclick="return confirm('Delete this checklist item?')" 
+                                            style="background: #dc3545; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="color: #6c757d; text-align: center; padding: 20px;">No checklist items yet. Add items to track preparation tasks.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Activity Timeline Section -->
+            {% if activities %}
+            <div class="section-card" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>📝</span> Activity Timeline
+                    </h2>
+                </div>
+                <div class="section-content">
+                    <div class="timeline">
+                        {% for activity in activities %}
+                        <div style="display: flex; gap: 15px; padding: 12px 0; border-left: 2px solid #e0e0e0; margin-left: 10px; padding-left: 20px;">
+                            <div style="flex-shrink: 0;">
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: #3498db; margin-top: 4px;"></div>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 500; color: #2c3e50;">
+                                    {{ activity.get_activity_type_display }}
+                                </div>
+                                <div style="color: #6c757d; font-size: 14px; margin-top: 4px;">
+                                    {{ activity.description }}
+                                </div>
+                                <div style="font-size: 11px; color: #9e9e9e; margin-top: 4px;">
+                                    {{ activity.created_at|date:"M d, Y g:i A" }}
+                                    {% if activity.created_by %}
+                                        by {{ activity.created_by.get_full_name|default:activity.created_by.username }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Signatures Section -->
+            {% if signatures %}
+            <div class="section-card" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>✍️</span> Signatures & Confirmations
+                    </h2>
+                    <a href="{% url 'function-add-signature' function.id %}" class="btn btn-primary">
+                        <span>➕</span> Add Signature
+                    </a>
+                </div>
+                <div class="section-content">
+                    {% for signature in signatures %}
+                    <div style="padding: 15px; border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                            <div>
+                                <div style="font-weight: 600; color: #2c3e50;">{{ signature.get_signature_type_display }}</div>
+                                <div style="font-size: 14px; color: #6c757d; margin-top: 4px;">
+                                    Signed by: <strong>{{ signature.signee_name }}</strong>
+                                    {% if signature.signee_contact %}
+                                        ({{ signature.signee_contact }})
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div style="font-size: 11px; color: #9e9e9e;">
+                                {{ signature.signed_at|date:"M d, Y g:i A" }}
+                            </div>
+                        </div>
+                        {% if signature.confirmation_notes %}
+                            <div style="background: #f8f9fa; padding: 10px; border-radius: 4px; margin-top: 10px; font-size: 14px; color: #495057;">
+                                {{ signature.confirmation_notes }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="sidebar">
+            <!-- Quick Actions -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>⚡</span> Quick Actions
+                    </h2>
+                </div>
+                <div class="section-content">
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        {% if function.status != 'Completed' %}
+                            <a href="{% url 'function-completion' function.id %}" class="btn" style="background: #28a745; color: white; width: 100%; text-align: center;">
+                                <span>✅</span> Mark Complete
+                            </a>
+                        {% endif %}
+                        {% if not signatures %}
+                            <a href="{% url 'function-add-signature' function.id %}" class="btn" style="background: #17a2b8; color: white; width: 100%; text-align: center;">
+                                <span>✍️</span> Add Signature
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'function-template-list' %}" class="btn" style="background: #6c757d; color: white; width: 100%; text-align: center;">
+                            <span>📋</span> View Templates
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card" style="margin-top: 20px;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>⚠️</span> Issues
+                    </h2>
+                    <button class="btn btn-primary" onclick="showIssueModal()">
+                        <span>+</span> Report Issue
+                    </button>
+                </div>
+                <div class="section-content">
+                    <div class="issue-list">
+                        {% for issue in function.issues.all %}
+                            <div class="issue-item severity-{{ issue.severity|lower }}">
+                                <div class="issue-header">
+                                    <div class="issue-title">{{ issue.title }}</div>
+                                    <div class="issue-meta">{{ issue.created_at|date:"M d, g:i A" }}</div>
+                                </div>
+                                <div class="issue-description">{{ issue.description }}</div>
+                                <div class="issue-footer">
+                                    <span>Reported by: {{ issue.reported_by.name }}</span>
+                                    <span class="status-badge status-{{ issue.status|lower }}">
+                                        {{ issue.status }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p style="color: #6c757d; text-align: center;">No issues reported</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assignment Modal -->
+<div id="assignmentModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Add Staff Assignment</h3>
+            <button class="modal-close" onclick="hideAssignmentModal()">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'function-add-assignment' function.id %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="employee">Employee</label>
+                <select class="form-input" id="employee" name="employee" required>
+                    <option value="">Select an employee...</option>
+                    {% for employee in available_employees %}
+                        <option value="{{ employee.id }}">{{ employee.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="role">Role</label>
+                <select class="form-input" id="role" name="role" required>
+                    <option value="">Select a role...</option>
+                    {% for role in available_roles %}
+                        <option value="{{ role.id }}">{{ role.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="start_time">Start Time</label>
+                <input type="time" class="form-input" id="start_time" name="start_time" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideAssignmentModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Assignment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Issue Modal -->
+<div id="issueModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Report Issue</h3>
+            <button class="modal-close" onclick="hideIssueModal()">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'function-report-issue' function.id %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label" for="title">Issue Title</label>
+                <input type="text" class="form-input" id="title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="description">Description</label>
+                <textarea class="form-input" id="description" name="description" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="severity">Severity</label>
+                <select class="form-input" id="severity" name="severity" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="hideIssueModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Report Issue</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showAssignmentModal() {
+        document.getElementById('assignmentModal').classList.add('active');
+    }
+
+    function hideAssignmentModal() {
+        document.getElementById('assignmentModal').classList.remove('active');
+    }
+
+    function showIssueModal() {
+        document.getElementById('issueModal').classList.add('active');
+    }
+
+    function hideIssueModal() {
+        document.getElementById('issueModal').classList.remove('active');
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.classList.remove('active');
+        }
+    }
+</script>
+{% endblock %}

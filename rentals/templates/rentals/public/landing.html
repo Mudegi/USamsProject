@@ -1,0 +1,365 @@
+{% extends 'rentals/base.html' %}
+{% load static %}
+
+{% block title %}USAMS - Rental & Asset Management System{% endblock %}
+
+{% block extra_styles %}
+<style>
+    /* Hero Section */
+    .hero {
+        background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+    }
+    .hero h1 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        color: white;
+    }
+    .hero p {
+        font-size: 1.25rem;
+        margin-bottom: 30px;
+        opacity: 0.9;
+    }
+    .cta-button {
+        display: inline-block;
+        background: #48bb78;
+        color: white;
+        padding: 15px 30px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: background-color 0.3s;
+    }
+    .cta-button:hover {
+        background: #38a169;
+    }
+
+    /* Features Section */
+    .features {
+        padding: 80px 0;
+        background: #f7fafc;
+    }
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    .feature-card {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .feature-card h3 {
+        color: #2d3748;
+        margin-bottom: 15px;
+    }
+    .feature-card p {
+        color: #4a5568;
+        line-height: 1.6;
+    }
+
+    /* Pricing Section */
+    .pricing {
+        padding: 80px 0;
+    }
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    .price-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.3s;
+    }
+    .price-card:hover {
+        transform: translateY(-5px);
+    }
+    .price-header {
+        background: #2c5282;
+        color: white;
+        padding: 20px;
+        text-align: center;
+    }
+    .price-content {
+        padding: 30px;
+    }
+    .price {
+        font-size: 2.5rem;
+        color: #2d3748;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .price small {
+        font-size: 1rem;
+        color: #718096;
+    }
+    .feature-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 30px 0;
+    }
+    .feature-list li {
+        padding: 10px 0;
+        color: #4a5568;
+        display: flex;
+        align-items: center;
+    }
+    .feature-list li:before {
+        content: "✓";
+        color: #48bb78;
+        margin-right: 10px;
+        font-weight: bold;
+    }
+
+    /* Testimonials Section */
+    .testimonials {
+        padding: 80px 0;
+        background: #f7fafc;
+    }
+    .testimonial-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    .testimonial-card {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .testimonial-content {
+        font-style: italic;
+        color: #4a5568;
+        margin-bottom: 20px;
+    }
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+    }
+    .author-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        margin-right: 15px;
+    }
+    .author-info h4 {
+        color: #2d3748;
+        margin: 0;
+    }
+    .author-info p {
+        color: #718096;
+        margin: 5px 0 0 0;
+    }
+
+    /* Contact Section */
+    .contact {
+        padding: 80px 0;
+    }
+    .contact-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+    .section-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+    .section-header h2 {
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    .section-header p {
+        color: #718096;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Streamline Your Rental Business</h1>
+        <p>The complete solution for managing rental inventory, tracking assets, and growing your business.</p>
+        <a href="{% url 'signup' %}" class="cta-button">Start Free Trial</a>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features">
+    <div class="section-header">
+        <h2>Why Choose USAMS?</h2>
+        <p>Everything you need to run your rental business efficiently</p>
+    </div>
+    <div class="features-grid">
+        <div class="feature-card">
+            <h3>Inventory Management</h3>
+            <p>Track your rental items, manage stock levels, and get alerts for low inventory. Keep everything organized and accessible.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Asset Tracking</h3>
+            <p>Monitor the location and status of your assets in real-time. Know exactly where everything is at all times.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Customer Management</h3>
+            <p>Keep detailed customer records, track rental history, and build better relationships with your clients.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Staff Management</h3>
+            <p>Assign roles, track performance, and manage employee schedules all in one place.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Reporting & Analytics</h3>
+            <p>Get insights into your business with detailed reports and analytics. Make data-driven decisions.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Automated Billing</h3>
+            <p>Generate invoices automatically, track payments, and manage your finances effortlessly.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section class="pricing">
+    <div class="section-header">
+        <h2>Simple, Transparent Pricing</h2>
+        <p>Choose the plan that works best for your business</p>
+    </div>
+    <div class="pricing-grid">
+        <div class="price-card">
+            <div class="price-header">
+                <h3>Free</h3>
+            </div>
+            <div class="price-content">
+                <div class="price">$0 <small>/month</small></div>
+                <ul class="feature-list">
+                    <li>Basic features</li>
+                    <li>1 user</li>
+                    <li>Up to 50 items</li>
+                    <li>Basic reporting</li>
+                </ul>
+                <a href="{% url 'signup' %}" class="cta-button">Get Started</a>
+            </div>
+        </div>
+        <div class="price-card">
+            <div class="price-header">
+                <h3>Basic</h3>
+            </div>
+            <div class="price-content">
+                <div class="price">$49 <small>/month</small></div>
+                <ul class="feature-list">
+                    <li>All Free features</li>
+                    <li>Up to 5 users</li>
+                    <li>Up to 500 items</li>
+                    <li>Advanced reporting</li>
+                    <li>Email support</li>
+                </ul>
+                <a href="{% url 'signup' %}" class="cta-button">Start Free Trial</a>
+            </div>
+        </div>
+        <div class="price-card">
+            <div class="price-header">
+                <h3>Pro</h3>
+            </div>
+            <div class="price-content">
+                <div class="price">$99 <small>/month</small></div>
+                <ul class="feature-list">
+                    <li>All Basic features</li>
+                    <li>Unlimited users</li>
+                    <li>Unlimited items</li>
+                    <li>Custom reporting</li>
+                    <li>Priority support</li>
+                    <li>API access</li>
+                </ul>
+                <a href="{% url 'signup' %}" class="cta-button">Start Free Trial</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="testimonials">
+    <div class="section-header">
+        <h2>What Our Customers Say</h2>
+        <p>Don't just take our word for it</p>
+    </div>
+    <div class="testimonial-grid">
+        <div class="testimonial-card">
+            <div class="testimonial-content">
+                "USAMS has transformed how we manage our rental business. The system is intuitive and has helped us reduce errors and save time."
+            </div>
+            <div class="testimonial-author">
+                <img src="{% static 'img/avatar1.jpg' %}" alt="John Smith" class="author-avatar">
+                <div class="author-info">
+                    <h4>John Smith</h4>
+                    <p>CEO, Event Rentals Inc.</p>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="testimonial-content">
+                "The customer support is exceptional. Any questions we had were answered quickly, and the team helped us get set up efficiently."
+            </div>
+            <div class="testimonial-author">
+                <img src="{% static 'img/avatar2.jpg' %}" alt="Sarah Johnson" class="author-avatar">
+                <div class="author-info">
+                    <h4>Sarah Johnson</h4>
+                    <p>Manager, Party Equipment Rentals</p>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <div class="testimonial-content">
+                "The reporting features have given us insights we never had before. We've been able to optimize our inventory and improve profitability."
+            </div>
+            <div class="testimonial-author">
+                <img src="{% static 'img/avatar3.jpg' %}" alt="Michael Chen" class="author-avatar">
+                <div class="author-info">
+                    <h4>Michael Chen</h4>
+                    <p>Owner, Tech Rentals Co.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section class="contact">
+    <div class="section-header">
+        <h2>Get in Touch</h2>
+        <p>Have questions? We're here to help!</p>
+    </div>
+    <div class="contact-container">
+        <form method="post" action="{% url 'contact' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="cta-button">Send Message</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Transaction Details</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; background-color: #f4f4f9; }
+        .container { max-width: 900px; margin: auto; background: #fff; padding: 20px; box-shadow: 0 2px 3px rgba(0,0,0,0.1); }
+        h1, h2 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px 15px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #4CAF50; color: white; }
+        .back-link { display: block; margin-bottom: 20px; color: #4CAF50; text-decoration: none; font-weight: bold; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="{% url 'order-list' %}" class="back-link">&larr; Back to Dashboard</a>
+
+    <a href="{% url 'process-return' transaction.id %}" style="background-color: #007bff; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; float: right;">
+        Process Return ➡️
+    </a>
+    <h1>Transaction Details: #{{ transaction.id }}</h1>
+    ```
+
+    <div class="container">
+        <a href="{% url 'order-list' %}" class="back-link">&larr; Back to Dashboard</a>
+        <h1>Transaction Details: #{{ transaction.id }}</h1>
+
+        <h2>Summary</h2>
+        <p><strong>Customer:</strong> {{ transaction.customer.name }}</p>
+        <p><strong>Item:</strong> {{ transaction.item.name }} (Quantity: {{ transaction.quantity_taken }})</p>
+        <p><strong>Checkout Date:</strong> {{ transaction.checkout_date|date:"F d, Y" }}</p>
+        <p><strong>Expected Return Date:</strong> {{ transaction.expected_return_date }}</p>
+        
+        <h2>Assigned Employees</h2>
+        {% if assignments %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Role</th>
+                        <th>Hours Worked</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assignment in assignments %}
+                    <tr>
+                        <td>{{ assignment.employee.name }}</td>
+                        <td>{{ assignment.employee.role }}</td>
+                        <td>{{ assignment.hours_worked }} hours</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No employees were assigned to this transaction.</p>
+        {% endif %}
+
+        <h2>Cost Summary</h2>
+        <table>
+            <tr>
+                <td>Base Rental Fee:</td>
+                <td>{{ costs.base_rental_fee|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Labor Charges (Revenue):</td>
+                <td>{{ costs.labor_revenue|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Penalties:</td>
+                <td>{{ transaction.late_penalty_fee|floatformat:2 }}</td>
+            </tr>
+             <tr>
+                <td>Repair/Replacement Costs:</td>
+                <td>{{ transaction.replacement_repair_fee|floatformat:2 }}</td>
+            </tr>
+            <tr style="font-weight: bold;">
+                <td>Total Revenue:</td>
+                <td>{{ costs.total_revenue|floatformat:2 }}</td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

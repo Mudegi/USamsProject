@@ -1,0 +1,57 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Transaction Dashboard{% endblock %}
+
+{% block content %}
+<h1>Rentals Dashboard</h1>
+<a href="{% url 'create-rental-order' %}" style="display: inline-block; margin-bottom: 20px; background-color: #007bff; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+    + New Rental
+</a>
+
+<input 
+    type="text" 
+    name="q" 
+    placeholder="Search by item or customer..." 
+    value="{{ search_query }}"
+    hx-get="{% url 'order-list' %}"
+    hx-trigger="keyup changed delay:500ms"
+    hx-target="#results"
+    hx-push-url="true"
+    style="padding: 8px; width: 300px; font-size: 16px;">
+<br><br>
+
+<table>
+    <thead>
+        <tr>
+            <th><a href="?sort={% if current_sort == 'id' %}-id{% else %}id{% endif %}">ID {% if 'id' in current_sort %}{% if current_sort == 'id' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'item__name' %}-item__name{% else %}item__name{% endif %}">Item {% if 'item__name' in current_sort %}{% if current_sort == 'item__name' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'customer__name' %}-customer__name{% else %}customer__name{% endif %}">Customer {% if 'customer__name' in current_sort %}{% if current_sort == 'customer__name' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th>Quantity Taken</th>
+            <th><a href="?sort={% if current_sort == 'checkout_date' %}-checkout_date{% else %}checkout_date{% endif %}">Checkout Date {% if 'checkout_date' in current_sort %}{% if current_sort == 'checkout_date' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'expected_return_date' %}-expected_return_date{% else %}expected_return_date{% endif %}">Expected Return {% if 'expected_return_date' in current_sort %}{% if current_sort == 'expected_return_date' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="results">
+        {% include "rentals/partials/transaction_table_rows.html" %}
+    </tbody>
+</table>
+
+<div class="pagination" style="margin-top: 20px;">
+        <span class="step-links">
+            {% if transactions.has_previous %}
+                <a href="?page=1">&laquo; first</a>
+                <a href="?page={{ transactions.previous_page_number }}">previous</a>
+            {% endif %}
+
+            <span class="current">
+                Page {{ transactions.number }} of {{ transactions.paginator.num_pages }}.
+            </span>
+
+            {% if transactions.has_next %}
+                <a href="?page={{ transactions.next_page_number }}">next</a>
+                <a href="?page={{ transactions.paginator.num_pages }}">last &raquo;</a>
+            {% endif %}
+        </span>
+    </div>
+{% endblock %}

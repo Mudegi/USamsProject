@@ -1,0 +1,41 @@
+{% extends 'rentals/base.html' %}
+{% block title %}New Rental{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: auto; background: #fff; padding: 20px; box-shadow: 0 2px 3px rgba(0,0,0,0.1);">
+    <a href="{% url 'order-list' %}" style="text-decoration: none; color: #4CAF50;">&larr; Back to Rentals List</a>
+    <h1>Create New Rental</h1>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Customer:</label>
+            <select name="customer" required style="width: 100%; padding: 8px;">
+                <option value="" disabled selected>-- Select a Customer --</option>
+                {% for customer in customers %}
+                    <option value="{{ customer.id }}">{{ customer.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Item:</label>
+            <select name="item" required style="width: 100%; padding: 8px;">
+                <option value="" disabled selected>-- Select an Item --</option>
+                {% for item in items %}
+                    <option value="{{ item.id }}">{{ item.name }} (Stock: {{ item.current_stock }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Quantity Taken:</label>
+            <input type="number" name="quantity_taken" min="1" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Expected Return Date:</label>
+            <input type="date" name="expected_return_date" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        
+        <button type="submit" style="background-color: #007bff; color: white; padding: 10px 15px; border:none; cursor: pointer; font-size: 16px;">Create Rental</button>
+    </form>
+</div>
+{% endblock %}

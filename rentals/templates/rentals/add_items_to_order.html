@@ -1,0 +1,325 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Add Items to Order{% endblock %}
+
+{% block extra_head %}
+<style>
+    .order-header {
+        background: linear-gradient(135deg, #4CAF50, #2196F3);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .order-info {
+        display: flex;
+        gap: 30px;
+        margin-top: 15px;
+    }
+    
+    .info-box {
+        background: rgba(255,255,255,0.2);
+        padding: 10px 20px;
+        border-radius: 5px;
+        backdrop-filter: blur(5px);
+    }
+    
+    .items-section {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .items-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .item-entry {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #f8f9fa;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+    
+    .item-entry:hover {
+        background: #f0f0f0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .item-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .item-name {
+        font-weight: 500;
+        color: #333;
+    }
+    
+    .item-rate {
+        color: #666;
+        font-size: 0.9em;
+    }
+
+    .item-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .quantity-form {
+        margin: 0;
+    }
+
+    .quantity-input {
+        width: 70px;
+        padding: 6px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+
+    .quantity-input:focus {
+        outline: none;
+        border-color: #2196F3;
+        box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+    }
+
+    .btn-remove {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #dc3545;
+        color: white;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-remove:hover {
+        background: #c82333;
+        transform: scale(1.1);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .add-item-form {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+        margin-top: 30px;
+    }
+    
+    .form-row {
+        display: flex;
+        gap: 20px;
+        align-items: flex-end;
+    }
+    
+    .form-group {
+        flex-grow: 1;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #495057;
+        font-weight: 500;
+    }
+    
+    .form-group select,
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #dee2e6;
+        border-radius: 6px;
+        font-size: 16px;
+        transition: border-color 0.2s;
+    }
+    
+    .form-group select:focus,
+    .form-group input:focus {
+        border-color: #2196F3;
+        outline: none;
+    }
+    
+    .quantity-group {
+        width: 150px;
+    }
+    
+    .btn-add {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .btn-add:hover {
+        transform: translateY(-2px);
+    }
+    
+    .btn-finish {
+        display: inline-block;
+        background: linear-gradient(135deg, #007bff, #6610f2);
+        color: white;
+        padding: 15px 30px;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+    
+    .btn-finish:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px;
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.3s ease-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: auto; padding: 20px;">
+    <div class="order-header fade-in">
+        <h1 style="margin: 0; font-size: 2em;">Step 2: Add Items to Order #{{ order.id }}</h1>
+        <div class="order-info">
+            <div class="info-box">
+                <i class="fas fa-user"></i>
+                <strong>Customer:</strong> {{ order.customer.name }}
+            </div>
+            <div class="info-box">
+                <i class="fas fa-calendar-alt"></i>
+                <strong>Expected Return:</strong> {{ order.expected_return_date }}
+            </div>
+        </div>
+    </div>
+
+    <div class="items-section fade-in">
+        <h2 style="margin-top: 0; color: #333;">
+            <i class="fas fa-box-open"></i> Items Added So Far
+        </h2>
+        <ul class="items-list">
+            {% for line in line_items %}
+                <li class="item-entry">
+                    <div class="item-info">
+                        <span class="item-name">{{ line.item.name }}</span>
+                        <span class="item-rate">{{ line.daily_rate_at_time_of_rental|floatformat:2 }} per day</span>
+                    </div>
+                    <div class="item-actions">
+                        <form method="POST" action="{% url 'edit-order-item-quantity' order.id line.item_id|default:line.item.id %}" class="quantity-form">
+                            {% csrf_token %}
+                            <input type="number" 
+                                   name="quantity" 
+                                   value="{{ line.quantity }}" 
+                                   min="1" 
+                                   class="quantity-input"
+                                   onchange="this.form.submit()"
+                                   title="Change quantity">
+                        </form>
+                        <a href="{% url 'remove-order-item' order.id line.item_id|default:line.item.id %}" 
+                           class="btn-remove"
+                           onclick="return confirm('Are you sure you want to remove this item?');"
+                           title="Remove item">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                </li>
+            {% empty %}
+                <li class="empty-state">
+                    <i class="fas fa-box-open" style="font-size: 2em; margin-bottom: 10px; display: block;"></i>
+                    No items added yet. Start adding items below!
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="add-item-form fade-in">
+        <h2 style="margin-top: 0; color: #333;">
+            <i class="fas fa-plus-circle"></i> Add New Item
+        </h2>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Select Item:</label>
+                    <select name="item" required>
+                        <option value="" disabled selected>-- Select Item --</option>
+                        {% for item in items %}
+                            <option value="{{ item.id }}">
+                                {{ item.name }} (Available: {{ item.current_stock }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group quantity-group">
+                    <label>Quantity:</label>
+                    <input type="number" name="quantity" min="1" value="1" required>
+                </div>
+                <button type="submit" class="btn-add">
+                    <i class="fas fa-plus"></i> Add to Order
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div style="text-align: center; margin-top: 40px; display: flex; gap: 20px; justify-content: center;">
+        <a href="{% url 'cancel-order' order.id %}" class="btn-cancel" onclick="return confirm('Are you sure you want to cancel this order? All items will be removed.');">
+            <i class="fas fa-times-circle"></i> Cancel Order
+        </a>
+        <a href="{% url 'finalize-order' order.id %}" class="btn-finish">
+            <i class="fas fa-check-circle"></i> Finish Order & View List
+        </a>
+    </div>
+
+<style>
+.btn-cancel {
+    display: inline-block;
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    padding: 15px 30px;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.btn-cancel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    color: white;
+    text-decoration: none;
+}
+</style>
+</div>
+{% endblock %}

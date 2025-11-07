@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bulk Return</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background-color: #f4f4f9; }
+        .nav { background-color: #333; overflow: hidden; }
+        .nav a { float: left; color: #f2f2f2; text-align: center; padding: 14px 16px; text-decoration: none; font-size: 17px; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 20px; box-shadow: 0 2px 3px rgba(0,0,0,0.1); margin-top: 20px; }
+        h1, h2 { color: #333; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { padding: 8px; box-sizing: border-box; }
+        button { background-color: #4CAF50; color: white; padding: 10px 15px; border: none; cursor: pointer; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+      <a href="{% url 'order-list' %}">Rental Orders</a>
+      <a href="{% url 'asset-list' %}" class="active">Serialized Assets</a>
+    </div>
+    <div class="container">
+        <h1>Bulk Return Assets</h1>
+        
+        <form method="GET" class="form-group">
+            <label for="customer">Select a Customer to see their rented items:</label>
+            <select id="customer" name="customer" onchange="this.form.submit()">
+                <option value="">-- Select Customer --</option>
+                {% for customer in customers %}
+                    <option value="{{ customer.id }}" {% if selected_customer.id == customer.id %}selected{% endif %}>
+                        {{ customer.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        {% if selected_customer %}
+           <form method="POST">
+    {% csrf_token %}
+    {% for asset in assets_to_return %}
+    <div class="form-group" style="border: 1px solid #ccc; padding: 10px; border-radius: 5px;">
+        <label>
+            {{ asset.name }} ({{ asset.serial_number }})
+        </label>
+        <input type="text" name="condition_in_{{ asset.id }}" placeholder="Enter return condition if returning...">
+        
+        <label style="margin-top: 10px;">
+            <input type="checkbox" name="lost_asset_ids" value="{{ asset.id }}"> Mark as Lost (Will be charged {{ asset.replacement_cost }})
+        </label>
+    </div>
+    {% empty %}
+        <p>This customer has no items currently dispatched.</p>
+    {% endfor %}
+    
+    {% if assets_to_return %}
+    <button type="submit">Process Returns</button>
+    {% endif %}
+</form>
+        {% endif %}
+    </div><
+</body>
+</html>

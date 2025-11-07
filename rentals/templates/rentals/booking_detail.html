@@ -1,0 +1,157 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Booking {{ booking.booking_number }}{% endblock %}
+
+{% block content %}
+<h1>Booking {{ booking.booking_number }}</h1>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+    <div>
+        <h3>Booking Information</h3>
+        <p><strong>Type:</strong> {{ booking.get_booking_type_display }}</p>
+        <p><strong>Customer/Function:</strong> 
+            {% if booking.booking_type == 'customer' %}
+                {{ booking.customer.name }}
+            {% else %}
+                {{ booking.function.name }} ({{ booking.function.date }})
+            {% endif %}
+        </p>
+        <p><strong>Status:</strong> 
+            <span style="padding: 3px 8px; border-radius: 3px;
+                {% if booking.status == 'pending' %}background: #fff3cd; color: #856404;
+                {% elif booking.status == 'confirmed' %}background: #d1ecf1; color: #0c5460;
+                {% elif booking.status == 'converted' %}background: #d4edda; color: #155724;
+                {% elif booking.status == 'cancelled' %}background: #f8d7da; color: #721c24;
+                {% else %}background: #e2e3e5; color: #383d41;{% endif %}">
+                {{ booking.get_status_display }}
+            </span>
+        </p>
+        <p><strong>Pickup Date:</strong> {{ booking.scheduled_pickup_date }}</p>
+        <p><strong>Return Date:</strong> {{ booking.scheduled_return_date }}</p>
+        <p><strong>Days Until Pickup:</strong> {{ booking.days_until_pickup }}</p>
+    </div>
+    
+    <div>
+        <h3>Financial Information</h3>
+        <p><strong>Estimated Total:</strong> {% get_currency_symbol booking %}{{ estimated_total|floatformat:2 }}</p>
+        <p><strong>Deposit Amount:</strong> {% get_currency_symbol booking %}{{ booking.deposit_amount|floatformat:2 }}</p>
+        <p><strong>Deposit Paid:</strong> {% if booking.deposit_paid %}Yes ({{ booking.deposit_paid_date|date:"Y-m-d" }}){% else %}No{% endif %}</p>
+        <p><strong>Balance Due:</strong> {% get_currency_symbol booking %}{{ balance_due|floatformat:2 }}</p>
+    </div>
+</div>
+
+{% if booking.notes %}
+<div style="margin-bottom: 20px; padding: 10px; background: #f0f0f0; border-radius: 5px;">
+    <strong>Internal Notes:</strong><br>
+    {{ booking.notes|linebreaks }}
+</div>
+{% endif %}
+
+{% if booking.customer_notes %}
+<div style="margin-bottom: 20px; padding: 10px; background: #e7f3ff; border-radius: 5px;">
+    <strong>Customer Notes:</strong><br>
+    {{ booking.customer_notes|linebreaks }}
+</div>
+{% endif %}
+
+<h3>Line Items</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Item/Asset</th>
+            <th>Quantity</th>
+            <th>Daily Rate</th>
+            <th>Days</th>
+            <th>Line Total</th>
+            {% if can_add_items %}<th>Actions</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in line_items %}
+        <tr>
+            <td>{{ item.get_item_type_display }}</td>
+            <td>{{ item.get_item_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{% get_currency_symbol booking %}{{ item.daily_rate_at_booking|floatformat:2 }}</td>
+            <td>{{ item.estimated_rental_days }}</td>
+            <td>{% get_currency_symbol booking %}{{ item.estimated_line_total|floatformat:2 }}</td>
+            {% if can_add_items %}
+            <td>
+                <a href="{% url 'remove-booking-line-item' booking.id item.id %}" 
+                   onclick="return confirm('Remove this item from booking?')">Remove</a>
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="{% if can_add_items %}7{% else %}6{% endif %}">No items in this booking.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if can_add_items %}
+<a href="{% url 'add-booking-line-item' booking.id %}" style="display: inline-block; margin: 20px 0; background-color: #28a745; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+    + Add Item
+</a>
+{% endif %}
+
+<div style="margin-top: 30px;">
+    <h3>Actions</h3>
+    {% if booking.booking_type == 'function' or booking.booking_type == 'customer' %}
+        {% if line_items.exists %}
+        {% if booking.deposit_amount == 0 %}
+            <div style="margin-bottom: 15px; padding: 15px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 5px;">
+                <p style="margin: 0 0 10px 0;"><strong>Set Deposit Amount</strong></p>
+                <p style="margin: 0 0 10px 0; font-size: 14px; color: #856404;">Estimated Total: ${{ estimated_total|floatformat:2 }}</p>
+                <form method="post" action="{% url 'booking-detail' booking.id %}" style="display: inline-block;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="set_deposit">
+                    <label for="deposit_amount" style="margin-right: 10px;">Deposit Amount:</label>
+                    <input type="number" name="deposit_amount" id="deposit_amount" 
+                           step="0.01" min="0" max="{{ estimated_total }}" 
+                           value="{{ booking.deposit_amount|default:0|floatformat:2 }}"
+                           style="padding: 5px 10px; border: 1px solid #ced4da; border-radius: 4px; margin-right: 10px; width: 120px;">
+                    <button type="submit" style="padding: 5px 15px; background-color: #17a2b8; color: white; border: none; cursor: pointer; border-radius: 4px;">
+                        Set Deposit
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+        {% endif %}
+    {% endif %}
+    
+    {% if not booking.deposit_paid and booking.deposit_amount > 0 %}
+        <form method="post" action="{% url 'mark-deposit-paid' booking.id %}" style="display: inline-block; margin-right: 10px;">
+            {% csrf_token %}
+            <input type="hidden" name="payment_method" value="cash">
+            <button type="submit" style="background-color: #17a2b8; color: white; padding: 10px 15px; border: none; cursor: pointer; border-radius: 5px;">
+                Mark Deposit Paid
+            </button>
+        </form>
+    {% endif %}
+    
+    {% if can_convert %}
+        <a href="{% url 'convert-booking' booking.id %}" style="display: inline-block; margin-right: 10px; background-color: #007bff; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+            Convert to Rental Order
+        </a>
+    {% endif %}
+    
+    {% if booking.status in 'pending,confirmed' %}
+        <a href="{% url 'cancel-booking' booking.id %}" style="display: inline-block; margin-right: 10px; background-color: #dc3545; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+            Cancel Booking
+        </a>
+    {% endif %}
+    
+    {% if booking.converted_rental_order %}
+        <a href="{% url 'order-invoice' booking.converted_rental_order.id %}" style="display: inline-block; margin-right: 10px; background-color: #6c757d; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+            View Rental Order
+        </a>
+    {% endif %}
+    
+    <a href="{% url 'booking-list' %}" style="display: inline-block; background-color: #6c757d; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">
+        Back to List
+    </a>
+</div>
+{% endblock %}
+

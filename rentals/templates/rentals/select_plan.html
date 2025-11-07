@@ -1,0 +1,30 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Select Your Plan{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 40px auto;">
+    <h1>Choose Your Subscription Plan</h1>
+    <p>Select a plan to continue setting up your company.</p>
+
+    {% if messages %}
+        {% for message in messages %}<p style="color: red;">{{ message }}</p>{% endfor %}
+    {% endif %}
+
+    <div style="display: flex; gap: 20px; justify-content: center;">
+        {% for plan in plans %}
+        <div style="border: 1px solid #ccc; padding: 20px; border-radius: 5px; width: 200px; text-align: center;">
+            <h3>{{ plan.name }}</h3>
+            <p>Price: ${{ plan.price_monthly }} / month</p>
+            <p>{{ plan.description }}</p>
+            <form method="POST" style="margin-top: 15px;">
+                {% csrf_token %}
+                <input type="hidden" name="plan_id" value="{{ plan.id }}">
+                <button type="submit">Choose {{ plan.name }}</button>
+            </form>
+        </div>
+        {% empty %}
+        <p>No subscription plans available. Please contact support.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

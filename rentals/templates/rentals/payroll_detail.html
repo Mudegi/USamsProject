@@ -1,0 +1,159 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Payroll Payment Details{% endblock %}
+
+{% block content %}
+<h1>Payroll Payment Details</h1>
+
+<div style="display: flex; gap: 12px; margin-bottom: 30px;">
+    <a href="{% url 'payroll-list' %}" style="padding: 10px 20px; background: #6c757d; color: white; border-radius: 6px; text-decoration: none; font-weight: 500;">← Back to List</a>
+    <a href="{% url 'edit-payroll-payment' payment.id %}" style="padding: 10px 20px; background: #28a745; color: white; border-radius: 6px; text-decoration: none; font-weight: 500;">✏️ Edit</a>
+    <a href="{% url 'delete-payroll-payment' payment.id %}" style="padding: 10px 20px; background: #dc3545; color: white; border-radius: 6px; text-decoration: none; font-weight: 500;">🗑️ Delete</a>
+</div>
+
+<div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 900px; margin: 0 auto;">
+    <!-- Header -->
+    <div style="border-bottom: 2px solid #dee2e6; padding-bottom: 20px; margin-bottom: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 style="margin: 0; color: #2c3e50;">{{ payment.employee.name }}</h2>
+                <div style="color: #6c757d; margin-top: 4px;">{{ payment.payment_date|date:"F d, Y" }}</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Payment Status</div>
+                <span style="display: inline-block; padding: 6px 16px; border-radius: 12px; font-size: 14px; font-weight: 500;
+                    {% if payment.payment_status == 'paid' %}background: #d4edda; color: #155724;
+                    {% elif payment.payment_status == 'pending' %}background: #fff3cd; color: #856404;
+                    {% else %}background: #f8d7da; color: #721c24;{% endif %}">
+                    {{ payment.get_payment_status_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pay Calculation Summary -->
+    <div style="margin-bottom: 30px; padding: 20px; background: #e7f3ff; border-radius: 8px; border-left: 4px solid #007bff;">
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #2c3e50;">Pay Calculation</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Gross Pay</div>
+                <div style="font-size: 24px; font-weight: bold; color: #2c3e50;">${{ payment.gross_pay|floatformat:2 }}</div>
+            </div>
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Tax Deduction</div>
+                <div style="font-size: 24px; font-weight: bold; color: #dc3545;">${{ payment.tax_deduction|floatformat:2 }}</div>
+            </div>
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Other Deductions</div>
+                <div style="font-size: 24px; font-weight: bold; color: #dc3545;">${{ payment.other_deductions|floatformat:2 }}</div>
+            </div>
+            <div style="padding: 15px; background: white; border-radius: 6px; border: 2px solid #28a745;">
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Net Pay</div>
+                <div style="font-size: 28px; font-weight: bold; color: #28a745;">${{ payment.net_pay|floatformat:2 }}</div>
+            </div>
+        </div>
+        {% if payment.deduction_notes %}
+        <div style="margin-top: 15px; padding: 12px; background: white; border-radius: 6px;">
+            <div style="font-size: 14px; font-weight: 500; color: #2c3e50; margin-bottom: 6px;">Deduction Notes</div>
+            <div style="color: #495057; white-space: pre-wrap;">{{ payment.deduction_notes }}</div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Payment Information -->
+    <div style="margin-bottom: 30px; padding: 20px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #2c3e50;">Payment Information</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Payment Method</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ payment.get_payment_method_display }}</div>
+            </div>
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Payment Date</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ payment.payment_date|date:"F d, Y" }}</div>
+            </div>
+            {% if payment.check_number %}
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Check Number</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ payment.check_number }}</div>
+            </div>
+            {% endif %}
+            {% if payment.transaction_reference %}
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Transaction Reference</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ payment.transaction_reference }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Work Period -->
+    {% if payment.pay_period_start or payment.pay_period_end %}
+    <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 15px; color: #2c3e50;">Work Period</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            {% if payment.pay_period_start %}
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Period Start</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ payment.pay_period_start|date:"F d, Y" }}</div>
+            </div>
+            {% endif %}
+            {% if payment.pay_period_end %}
+            <div>
+                <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Period End</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ payment.pay_period_end|date:"F d, Y" }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Payroll Period -->
+    {% if payment.payroll_period %}
+    <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 15px; color: #2c3e50;">Payroll Period</div>
+        <div>
+            <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ payment.payroll_period.period_name }} ({{ payment.payroll_period.get_period_type_display }})</div>
+            <div style="font-size: 14px; color: #6c757d; margin-top: 4px;">
+                {{ payment.payroll_period.start_date|date:"M d" }} - {{ payment.payroll_period.end_date|date:"M d, Y" }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Linked Expense -->
+    {% if payment.expense %}
+    <div style="margin-bottom: 30px; padding: 20px; background: #d4edda; border-radius: 8px; border-left: 4px solid #28a745;">
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 15px; color: #2c3e50;">Linked Expense</div>
+        <div style="font-size: 16px; color: #495057;">
+            This payment has been automatically recorded as an expense.
+            <a href="{% url 'expense-detail' payment.expense.id %}" style="color: #007bff; text-decoration: none; margin-left: 8px;">View Expense →</a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Notes -->
+    {% if payment.notes %}
+    <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 15px; color: #2c3e50;">Notes</div>
+        <div style="color: #495057; white-space: pre-wrap;">{{ payment.notes }}</div>
+    </div>
+    {% endif %}
+    
+    <!-- Metadata -->
+    <div style="padding: 20px; background: #f8f9fa; border-radius: 8px;">
+        <div style="font-size: 14px; color: #6c757d;">
+            Created: {{ payment.created_at|date:"F d, Y g:i A" }}
+            {% if payment.created_by %}
+            by {{ payment.created_by.get_full_name|default:payment.created_by.username }}
+            {% endif %}
+        </div>
+        {% if payment.updated_at != payment.created_at %}
+        <div style="font-size: 14px; color: #6c757d; margin-top: 4px;">
+            Last Updated: {{ payment.updated_at|date:"F d, Y g:i A" }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

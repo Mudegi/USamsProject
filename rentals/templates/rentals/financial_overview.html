@@ -1,0 +1,433 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Financial Overview{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border-left: 4px solid;
+    }
+    
+    .stat-card.income { border-left-color: #28a745; }
+    .stat-card.expense { border-left-color: #dc3545; }
+    .stat-card.profit { border-left-color: #007bff; }
+    .stat-card.profit.negative { border-left-color: #ff6b6b; }
+    
+    .stat-label {
+        font-size: 14px;
+        color: #6c757d;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+    
+    .stat-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin: 0;
+    }
+    
+    .stat-value.positive { color: #28a745; }
+    .stat-value.negative { color: #dc3545; }
+    
+    .chart-container {
+        background: white;
+        padding: 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .chart-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #2c3e50;
+    }
+    
+    .trend-bar {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        height: 200px;
+        margin-top: 20px;
+    }
+    
+    .trend-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .trend-bar-visual {
+        width: 100%;
+        border-radius: 4px 4px 0 0;
+        min-height: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .trend-bar-income {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+    
+    .trend-bar-expense {
+        background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%);
+    }
+    
+    .trend-bar-profit {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    }
+    
+    .trend-bar-profit.negative {
+        background: linear-gradient(135deg, #ff6b6b 0%, #dc3545 100%);
+    }
+    
+    .trend-label {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #6c757d;
+        text-align: center;
+    }
+    
+    .trend-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-top: 4px;
+    }
+    
+    .comparison-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        margin-bottom: 8px;
+    }
+    
+    .comparison-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .comparison-name {
+        font-weight: 500;
+        color: #2c3e50;
+    }
+    
+    .comparison-amount {
+        font-weight: 600;
+    }
+    
+    .comparison-amount.income { color: #28a745; }
+    .comparison-amount.expense { color: #dc3545; }
+    
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-section {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .trend-bar {
+            height: 150px;
+            gap: 8px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Financial Overview</h1>
+
+<div class="action-buttons">
+    <a href="{% url 'income-dashboard' %}" style="display: inline-block; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+        <i class="fas fa-dollar-sign"></i> Income Dashboard
+    </a>
+    <a href="{% url 'expense-dashboard' %}" style="display: inline-block; background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%); color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+        <i class="fas fa-receipt"></i> Expense Dashboard
+    </a>
+</div>
+
+<!-- Date Filter -->
+<div class="filter-section">
+    <form method="get" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+        <div style="min-width: 140px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Date From</label>
+            <input type="date" name="date_from" value="{{ date_from }}" 
+                   style="width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+        </div>
+        
+        <div style="min-width: 140px;">
+            <label style="display: block; margin-bottom: 6px; font-weight: 500; color: #2c3e50;">Date To</label>
+            <input type="date" name="date_to" value="{{ date_to }}" 
+                   style="width: 100%; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+        </div>
+        
+        <div>
+            <button type="submit" style="padding: 10px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 6px; font-weight: 500; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                <i class="fas fa-filter"></i> Filter
+            </button>
+        </div>
+        
+        {% if date_from or date_to %}
+        <div>
+            <a href="{% url 'financial-overview' %}" style="padding: 10px 24px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                Clear Filters
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Summary Stats -->
+<div class="stats-grid">
+    <div class="stat-card income">
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value positive">${{ total_income|floatformat:2 }}</div>
+    </div>
+    <div class="stat-card expense">
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-value negative">${{ total_expenses|floatformat:2 }}</div>
+    </div>
+    <div class="stat-card profit {% if net_profit < 0 %}negative{% endif %}">
+        <div class="stat-label">Net Profit/Loss</div>
+        <div class="stat-value {% if net_profit >= 0 %}positive{% else %}negative{% endif %}">
+            ${{ net_profit|floatformat:2 }}
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Profit Margin</div>
+        <div class="stat-value {% if profit_margin >= 0 %}positive{% else %}negative{% endif %}">
+            {{ profit_margin|floatformat:1 }}%
+        </div>
+    </div>
+</div>
+
+<!-- Period Comparison -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div class="chart-container">
+        <div class="chart-title">Today</div>
+        <div style="display: grid; gap: 12px;">
+            <div class="comparison-item">
+                <span class="comparison-name">Income</span>
+                <span class="comparison-amount income">${{ today_income|floatformat:2 }}</span>
+            </div>
+            <div class="comparison-item">
+                <span class="comparison-name">Expenses</span>
+                <span class="comparison-amount expense">${{ today_expenses|floatformat:2 }}</span>
+            </div>
+            <div class="comparison-item" style="background: #e7f3ff; border-left: 3px solid #007bff;">
+                <span class="comparison-name" style="font-weight: 600;">Net</span>
+                <span class="comparison-amount {% if today_profit >= 0 %}income{% else %}expense{% endif %}" style="font-size: 18px;">
+                    ${{ today_profit|floatformat:2 }}
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chart-container">
+        <div class="chart-title">This Month</div>
+        <div style="display: grid; gap: 12px;">
+            <div class="comparison-item">
+                <span class="comparison-name">Income</span>
+                <span class="comparison-amount income">${{ this_month_income|floatformat:2 }}</span>
+            </div>
+            <div class="comparison-item">
+                <span class="comparison-name">Expenses</span>
+                <span class="comparison-amount expense">${{ this_month_expenses|floatformat:2 }}</span>
+            </div>
+            <div class="comparison-item" style="background: #e7f3ff; border-left: 3px solid #007bff;">
+                <span class="comparison-name" style="font-weight: 600;">Net</span>
+                <span class="comparison-amount {% if this_month_profit >= 0 %}income{% else %}expense{% endif %}" style="font-size: 18px;">
+                    ${{ this_month_profit|floatformat:2 }}
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chart-container">
+        <div class="chart-title">This Year</div>
+        <div style="display: grid; gap: 12px;">
+            <div class="comparison-item">
+                <span class="comparison-name">Income</span>
+                <span class="comparison-amount income">${{ this_year_income|floatformat:2 }}</span>
+            </div>
+            <div class="comparison-item">
+                <span class="comparison-name">Expenses</span>
+                <span class="comparison-amount expense">${{ this_year_expenses|floatformat:2 }}</span>
+            </div>
+            <div class="comparison-item" style="background: #e7f3ff; border-left: 3px solid #007bff;">
+                <span class="comparison-name" style="font-weight: 600;">Net</span>
+                <span class="comparison-amount {% if this_year_profit >= 0 %}income{% else %}expense{% endif %}" style="font-size: 18px;">
+                    ${{ this_year_profit|floatformat:2 }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Trend -->
+<div class="chart-container">
+    <div class="chart-title">Monthly Income vs Expenses Trend (Last 6 Months)</div>
+    <div class="trend-bar">
+        {% for month in monthly_trend %}
+        <div class="trend-item">
+            <div style="display: flex; flex-direction: column; width: 100%; gap: 2px; height: 100%;">
+                <div class="trend-bar-visual trend-bar-income" style="height: 20%;"></div>
+                <div class="trend-bar-visual trend-bar-expense" style="height: 20%;"></div>
+                <div class="trend-bar-visual trend-bar-profit" style="height: 20%;"></div>
+            </div>
+            <div class="trend-label">{{ month.month|truncatewords:2 }}</div>
+            <div style="font-size: 10px; color: #6c757d; margin-top: 4px;">
+                <div style="color: #28a745;">I: ${{ month.income|floatformat:0 }}</div>
+                <div style="color: #dc3545;">E: ${{ month.expenses|floatformat:0 }}</div>
+                <div style="color: {% if month.profit >= 0 %}#007bff{% else %}#dc3545{% endif %}; font-weight: 600;">
+                    P: ${{ month.profit|floatformat:0 }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+    <!-- Top Income Sources -->
+    <div class="chart-container">
+        <div class="chart-title">Top Income Sources</div>
+        {% if top_income_sources %}
+            {% for item in top_income_sources %}
+            <div class="comparison-item">
+                <span class="comparison-name">{{ item.income_source }}</span>
+                <span class="comparison-amount income">${{ item.total|floatformat:2 }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #6c757d; text-align: center; padding: 20px;">No income recorded yet.</p>
+        {% endif %}
+    </div>
+    
+    <!-- Top Expense Categories -->
+    <div class="chart-container">
+        <div class="chart-title">Top Expense Categories</div>
+        {% if top_expense_categories %}
+            {% for item in top_expense_categories %}
+            <div class="comparison-item">
+                <span class="comparison-name">{{ item.expense_category }}</span>
+                <span class="comparison-amount expense">${{ item.total|floatformat:2 }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: #6c757d; text-align: center; padding: 20px;">No expenses recorded yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px; margin-top: 30px;">
+    <!-- Recent Income -->
+    <div class="chart-container">
+        <div class="chart-title">Recent Income</div>
+        {% if recent_incomes %}
+            <div style="max-height: 300px; overflow-y: auto;">
+                {% for income in recent_incomes %}
+                <div class="comparison-item">
+                    <div>
+                        <div style="font-weight: 500; color: #2c3e50;">{{ income.get_income_source_display }}</div>
+                        <div style="font-size: 12px; color: #6c757d;">{{ income.payment_date|date:"M d, Y" }}</div>
+                    </div>
+                    <span class="comparison-amount income">${{ income.amount|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: #6c757d; text-align: center; padding: 20px;">No recent income.</p>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Expenses -->
+    <div class="chart-container">
+        <div class="chart-title">Recent Expenses</div>
+        {% if recent_expenses %}
+            <div style="max-height: 300px; overflow-y: auto;">
+                {% for expense in recent_expenses %}
+                <div class="comparison-item">
+                    <div>
+                        <div style="font-weight: 500; color: #2c3e50;">{{ expense.get_expense_category_display }}</div>
+                        <div style="font-size: 12px; color: #6c757d;">{{ expense.expense_date|date:"M d, Y" }}</div>
+                    </div>
+                    <span class="comparison-amount expense">${{ expense.amount|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: #6c757d; text-align: center; padding: 20px;">No recent expenses.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+<script>
+// Calculate bar heights for monthly trend
+document.addEventListener('DOMContentLoaded', function() {
+    const monthlyTrend = {{ monthly_trend|safe }};
+    if (monthlyTrend && monthlyTrend.length > 0) {
+        // Find max values for scaling
+        const maxIncome = Math.max(...monthlyTrend.map(m => parseFloat(m.income || 0)));
+        const maxExpense = Math.max(...monthlyTrend.map(m => parseFloat(m.expenses || 0)));
+        const maxProfit = Math.max(...monthlyTrend.map(m => Math.abs(parseFloat(m.profit || 0))));
+        const maxValue = Math.max(maxIncome, maxExpense, maxProfit, 1);
+        
+        const trendItems = document.querySelectorAll('.trend-item');
+        trendItems.forEach((item, index) => {
+            if (index < monthlyTrend.length) {
+                const month = monthlyTrend[index];
+                const income = parseFloat(month.income || 0);
+                const expenses = parseFloat(month.expenses || 0);
+                const profit = parseFloat(month.profit || 0);
+                
+                // Set heights
+                const incomeBar = item.querySelector('.trend-bar-income');
+                const expenseBar = item.querySelector('.trend-bar-expense');
+                const profitBar = item.querySelector('.trend-bar-profit');
+                
+                if (incomeBar && maxValue > 0) {
+                    incomeBar.style.height = (income / maxValue * 100) + '%';
+                }
+                if (expenseBar && maxValue > 0) {
+                    expenseBar.style.height = (expenses / maxValue * 100) + '%';
+                }
+                if (profitBar && maxValue > 0) {
+                    profitBar.style.height = (Math.abs(profit) / maxValue * 100) + '%';
+                }
+            }
+        });
+    }
+});
+</script>
+

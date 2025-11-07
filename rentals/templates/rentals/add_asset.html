@@ -1,0 +1,263 @@
+{% extends 'rentals/base.html' %} {# Extends the base template #}
+{% block title %}Add New Asset{% endblock %} {# Sets the page title #}
+
+{# Add specific styles for this form if needed, otherwise remove this block #}
+{% block extra_styles %}
+<style>
+    .container { max-width: 600px; margin: auto; background: #fff; padding: 20px; box-shadow: 0 2px 3px rgba(0,0,0,0.1); }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 8px; box-sizing: border-box; }
+    input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
+    button { background-color: #4CAF50; color: white; padding: 10px 15px; border: none; cursor: pointer; font-size: 16px; }
+    button:hover { background-color: #45a049; }
+    .back-link { display: block; margin-bottom: 20px; color: #4CAF50; text-decoration: none; }
+</style>
+{% endblock %}
+
+{% block content %} {# Defines the main content for the page #}
+<div class="container">
+    <a href="{% url 'asset-list' %}" class="back-link">&larr; Back to Asset List</a>
+    <h1>Add a New Serialized Asset</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" style="padding: 10px; margin-bottom: 15px; border-radius: 4px; {% if message.tags == 'error' %}background-color: #f8d7da; color: #721c24;{% elif message.tags == 'success' %}background-color: #d4edda; color: #155724;{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" style="padding: 10px; margin-bottom: 15px; background-color: #f8d7da; color: #721c24; border-radius: 4px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Asset Name (e.g., Makita Power Drill)</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">
+                    {{ form.name.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.asset_type.id_for_label }}">Asset Type (e.g., Power Tool)</label>
+            {{ form.asset_type }}
+            {% if form.asset_type.errors %}
+                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">
+                    {{ form.asset_type.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.serial_number.id_for_label }}">Serial Number</label>
+            {{ form.serial_number }}
+            {% if form.serial_number.errors %}
+                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">
+                    {{ form.serial_number.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.cost_price.id_for_label }}">Cost Price ($)</label>
+            {{ form.cost_price }}
+            <small style="color: #6c757d; font-size: 12px;">The original purchase cost of this asset</small>
+            {% if form.cost_price.errors %}
+                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">
+                    {{ form.cost_price.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.daily_rental_rate.id_for_label }}">Daily Rental Rate ($)</label>
+            {{ form.daily_rental_rate }}
+            <small style="color: #6c757d; font-size: 12px;">The daily rate charged when this asset is rented to customers</small>
+            {% if form.daily_rental_rate.errors %}
+                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">
+                    {{ form.daily_rental_rate.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.replacement_cost.id_for_label }}">Replacement Cost ($)</label>
+            {{ form.replacement_cost }}
+            <small style="color: #6c757d; font-size: 12px;">The cost to replace this asset if lost or damaged</small>
+            {% if form.replacement_cost.errors %}
+                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">
+                    {{ form.replacement_cost.errors }}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.image.id_for_label }}">Asset Image</label>
+            {{ form.image }}
+            <small style="color: #6c757d; font-size: 12px; display: block; margin-top: 4px;">
+                Upload an image of the asset. This will be displayed on the public booking page.
+            </small>
+            {% if form.image.errors %}
+                <div style="color: #dc3545; font-size: 12px; margin-top: 5px;">
+                    {{ form.image.errors }}
+                </div>
+            {% endif %}
+            <div id="imagePreview" style="margin-top: 10px; display: none;">
+                <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+            </div>
+        </div>
+
+        <!-- Optional Bill Entry Section -->
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="use_bill" name="use_bill" onchange="toggleBillSection()">
+                    Record Purchase via Bill
+                </label>
+                <small style="color: #6c757d; font-size: 12px; display: block; margin-top: 5px;">Check this to record this asset purchase via a supplier bill</small>
+            </div>
+
+            <div id="bill-section" style="display: none; margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 4px;">
+                <h3 style="margin-top: 0; margin-bottom: 15px; font-size: 16px;">Bill Information</h3>
+                
+                <div class="form-group">
+                    <label for="supplier_name">Supplier Name</label>
+                    {% if suppliers %}
+                    <select id="supplier_select" name="supplier_select" onchange="populateSupplier()">
+                        <option value="">-- Select Existing Supplier or Enter New --</option>
+                        {% for supplier in suppliers %}
+                        <option value="{{ supplier.id }}" 
+                                data-name="{{ supplier.name }}"
+                                data-contact="{{ supplier.contact_person }}"
+                                data-email="{{ supplier.email }}"
+                                data-phone="{{ supplier.phone }}"
+                                data-address="{{ supplier.address }}">
+                            {{ supplier.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% endif %}
+                    <input type="text" id="supplier_name" name="supplier_name" style="margin-top: 10px;"
+                           placeholder="Enter supplier name">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="contact_person">Contact Person</label>
+                        <input type="text" id="contact_person" name="contact_person">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplier_email">Email</label>
+                        <input type="email" id="supplier_email" name="supplier_email">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="supplier_phone">Phone</label>
+                        <input type="tel" id="supplier_phone" name="supplier_phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="supplier_address">Address</label>
+                        <input type="text" id="supplier_address" name="supplier_address">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label for="bill_number">Bill Number</label>
+                        <input type="text" id="bill_number" name="bill_number" placeholder="Invoice/Bill # from supplier">
+                    </div>
+                    <div class="form-group">
+                        <label for="bill_date">Bill Date</label>
+                        <input type="date" id="bill_date" name="bill_date">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="due_date">Due Date</label>
+                    <input type="date" id="due_date" name="due_date">
+                </div>
+                
+                <div class="form-group">
+                    <label for="unit_cost">Purchase Cost ($)</label>
+                    <input type="number" id="unit_cost" name="unit_cost" step="0.01" min="0" value="{{ form.cost_price.value|default:'0.00' }}">
+                    <small style="color: #6c757d; font-size: 12px;">This will be used as the cost price if bill is recorded</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Notes / Memo</label>
+                    <textarea id="notes" name="notes" rows="3" placeholder="Additional notes about this purchase..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" style="margin-top: 20px;">Save Asset</button>
+    </form>
+</div>
+
+<script>
+function toggleBillSection() {
+    const checkbox = document.getElementById('use_bill');
+    const section = document.getElementById('bill-section');
+    section.style.display = checkbox.checked ? 'block' : 'none';
+}
+
+function populateSupplier() {
+    const select = document.getElementById('supplier_select');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('supplier_name').value = option.getAttribute('data-name');
+        document.getElementById('contact_person').value = option.getAttribute('data-contact') || '';
+        document.getElementById('supplier_email').value = option.getAttribute('data-email') || '';
+        document.getElementById('supplier_phone').value = option.getAttribute('data-phone') || '';
+        document.getElementById('supplier_address').value = option.getAttribute('data-address') || '';
+    }
+}
+
+// Set today's date as default for bill_date if not set
+document.addEventListener('DOMContentLoaded', function() {
+    const billDate = document.getElementById('bill_date');
+    if (billDate && !billDate.value) {
+        {% if today %}
+        billDate.value = '{{ today|date:"Y-m-d" }}';
+        {% else %}
+        const today = new Date().toISOString().split('T')[0];
+        billDate.value = today;
+        {% endif %}
+    }
+    
+    // Image preview
+    const imageInput = document.querySelector('input[name="image"]');
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    const previewImg = document.getElementById('previewImg');
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                document.getElementById('imagePreview').style.display = 'none';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

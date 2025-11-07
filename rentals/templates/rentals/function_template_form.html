@@ -1,0 +1,102 @@
+{% extends 'rentals/base.html' %}
+{% block title %}{% if template %}Edit Template{% else %}Create Template{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'function-template-list' %}" class="back-link">
+        ← Back to Templates
+    </a>
+    
+    <div class="page-header">
+        <h1 class="page-title">
+            <span>📋</span> {% if template %}Edit Template{% else %}Create Template{% endif %}
+        </h1>
+    </div>
+
+    <div class="section-card">
+        <div class="section-content">
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div style="background: #ffebee; color: #c62828; padding: 12px; border-radius: 4px; margin-bottom: 20px;">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                
+                <div class="form-group">
+                    <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.name.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.description.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="{{ form.default_location.id_for_label }}">{{ form.default_location.label }}</label>
+                        {{ form.default_location }}
+                        {% if form.default_location.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                                {{ form.default_location.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.default_time.id_for_label }}">{{ form.default_time.label }}</label>
+                        {{ form.default_time }}
+                        {% if form.default_time.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                                {{ form.default_time.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.default_notes.id_for_label }}">{{ form.default_notes.label }}</label>
+                    {{ form.default_notes }}
+                    {% if form.default_notes.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.default_notes.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}" style="margin: 0;">{{ form.is_active.label }}</label>
+                    {% if form.is_active.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.is_active.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+                    <a href="{% url 'function-template-list' %}" class="btn" style="background: #6c757d; color: white;">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <span>💾</span> Save Template
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

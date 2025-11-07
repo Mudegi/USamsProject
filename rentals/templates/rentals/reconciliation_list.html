@@ -1,0 +1,74 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Reconciliation Log{% endblock %}
+
+{% block content %}
+<h1>Reconciliation Log</h1>
+
+{# Add Search Form here later if needed #}
+
+<div class="table-responsive">
+<table>
+    <thead>
+        <tr>
+            <th><a href="?sort={% if current_sort == 'date_reconciled' %}-date_reconciled{% else %}date_reconciled{% endif %}">Date {% if 'date_reconciled' in current_sort %}▲{% else %}▼{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'customer__name' %}-customer__name{% else %}customer__name{% endif %}">Customer {% if 'customer__name' in current_sort %}▲{% else %}▼{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'order__id' %}-order__id{% else %}order__id{% endif %}">Order ID {% if 'order__id' in current_sort %}▲{% else %}▼{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'issue_type' %}-issue_type{% else %}issue_type{% endif %}">Issue Type {% if 'issue_type' in current_sort %}▲{% else %}▼{% endif %}</a></th>
+            <th>Recon. Type</th>
+            <th><a href="?sort={% if current_sort == 'amount_paid' %}-amount_paid{% else %}amount_paid{% endif %}">Amount Paid {% if 'amount_paid' in current_sort %}▲{% else %}▼{% endif %}</a></th>
+            <th>Qty Replaced</th>
+            <th>Item Replaced</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for recon in reconciliations %}
+        <tr>
+            <td>{{ recon.date_reconciled|date:"Y-m-d H:i" }}</td>
+            <td><a href="{% url 'customer-detail' recon.customer.id %}">{{ recon.customer.name }}</a></td>
+            <td>
+                {% if recon.order %}
+                    {# Link to order detail page (create this URL/view later) #}
+                    {# <a href="#">{{ recon.order.id }}</a> #}
+                    {{ recon.order.id }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+            <td>{{ recon.issue_type }}</td>
+            <td>{{ recon.reconciliation_type }}</td>
+            <td>{{ recon.amount_paid|floatformat:2 }}</td>
+            <td>{{ recon.quantity_replaced|default_if_none:"--" }}</td>
+            <td>{{ recon.item_replaced.name|default_if_none:"--" }}</td>
+            <td>{{ recon.notes }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="9">No reconciliation records found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if reconciliations.has_other_pages %} {# Only show if needed #}
+<div class="pagination" style="margin-top: 20px;">
+    <span class="step-links">
+        {% if reconciliations.has_previous %}
+            <a href="?page=1&sort={{ current_sort }}">&laquo; first</a>
+            <a href="?page={{ reconciliations.previous_page_number }}&sort={{ current_sort }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ reconciliations.number }} of {{ reconciliations.paginator.num_pages }}.
+        </span>
+
+        {% if reconciliations.has_next %}
+            <a href="?page={{ reconciliations.next_page_number }}&sort={{ current_sort }}">next</a>
+            <a href="?page={{ reconciliations.paginator.num_pages }}&sort={{ current_sort }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endif %}
+
+{% endblock %}

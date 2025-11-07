@@ -1,0 +1,158 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Add New Item{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function updateUnitDisplay() {
+    const unitSelect = document.querySelector('select[name="unit_of_measure"]');
+    const unitDisplay = document.querySelector('.unit-display');
+    const unitLabels = {
+        'piece': 'pieces',
+        'kg': 'kg',
+        'g': 'g',
+        'l': 'L',
+        'ml': 'mL',
+        'm': 'm',
+        'cm': 'cm',
+        'sqm': 'm²',
+        'box': 'boxes',
+        'set': 'sets',
+        'unit': 'units',
+        'pack': 'packs',
+        'roll': 'rolls',
+        'other': 'units'
+    };
+    unitDisplay.textContent = unitLabels[unitSelect.value] || '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const unitSelect = document.querySelector('select[name="unit_of_measure"]');
+    unitSelect.addEventListener('change', updateUnitDisplay);
+    updateUnitDisplay(); // Initial update
+    
+    // Image preview
+    const imageInput = document.querySelector('input[name="image"]');
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    const previewImg = document.getElementById('previewImg');
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                document.getElementById('imagePreview').style.display = 'none';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: auto; background: #fff; padding: 20px; box-shadow: 0 2px 3px rgba(0,0,0,0.1);">
+    <a href="{% url 'item-list' %}" style="text-decoration: none; color: #4CAF50;">&larr; Back to Inventory List</a>
+    <h1>Add New Item Type</h1>
+    
+    <form method="POST" id="addItemForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Item Name:</label>
+            <input type="text" name="name" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Category:</label>
+            <input type="text" name="category" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Unit of Measure:</label>
+            <select name="unit_of_measure" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+                <option value="piece">Piece</option>
+                <option value="kg">Kilogram</option>
+                <option value="g">Gram</option>
+                <option value="l">Liter</option>
+                <option value="ml">Milliliter</option>
+                <option value="m">Meter</option>
+                <option value="cm">Centimeter</option>
+                <option value="sqm">Square Meter</option>
+                <option value="box">Box</option>
+                <option value="set">Set</option>
+                <option value="unit">Unit</option>
+                <option value="pack">Pack</option>
+                <option value="roll">Roll</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Unit Cost (Purchase Price):</label>
+            <div class="input-group" style="display: flex; align-items: center;">
+                <span style="padding: 8px 12px; background: #f8f9fa; border: 1px solid #ced4da; border-right: none; border-radius: 4px 0 0 4px;">{{ user_company.get_currency_display.0 }}</span>
+                <input type="number" 
+                       name="unit_cost" 
+                       step="0.01" 
+                       value="0.00" 
+                       required 
+                       style="flex: 1; padding: 8px; border-radius: 0 4px 4px 0; border: 1px solid #ced4da; box-sizing: border-box;"
+                       placeholder="Cost per unit">
+            </div>
+            <div style="font-size: 0.85em; color: #6c757d; margin-top: 4px;">Purchase cost per unit</div>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Initial Stock:</label>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <input type="number" name="current_stock" value="0" min="0" required style="flex: 1; padding: 8px; box-sizing: border-box;">
+                <span class="unit-display" style="color: #666;"></span>
+            </div>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Daily Rental Rate:</label>
+            <div class="input-group" style="display: flex; align-items: center;">
+                <span style="padding: 8px 12px; background: #f8f9fa; border: 1px solid #ced4da; border-right: none; border-radius: 4px 0 0 4px;">{{ user_company.get_currency_display.0 }}</span>
+                <input type="number" 
+                       name="daily_rental_rate" 
+                       step="0.01" 
+                       value="0.00" 
+                       required 
+                       style="flex: 1; padding: 8px; border-radius: 0 4px 4px 0; border: 1px solid #ced4da; box-sizing: border-box;"
+                       placeholder="Rate per unit per day">
+            </div>
+            <div style="font-size: 0.85em; color: #6c757d; margin-top: 4px;">Rental rate per unit per day</div>
+        </div>
+         <div style="margin-bottom: 15px;">
+            <label>Unit Replacement Cost:</label>
+            <div class="input-group" style="display: flex; align-items: center;">
+                <span style="padding: 8px 12px; background: #f8f9fa; border: 1px solid #ced4da; border-right: none; border-radius: 4px 0 0 4px;">{{ user_company.get_currency_display.0 }}</span>
+                <input type="number" 
+                       name="unit_replacement_cost" 
+                       step="0.01" 
+                       value="0.00" 
+                       required 
+                       style="flex: 1; padding: 8px; border-radius: 0 4px 4px 0; border: 1px solid #ced4da; box-sizing: border-box;"
+                       placeholder="Cost to replace if lost/damaged">
+            </div>
+            <div style="font-size: 0.85em; color: #6c757d; margin-top: 4px;">Cost to replace if item is lost or damaged</div>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Low Stock Threshold:</label>
+            <input type="number" name="low_stock_threshold" value="5" min="0" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <label>Item Image:</label>
+            <input type="file" name="image" accept="image/*" style="width: 100%; padding: 8px; box-sizing: border-box;">
+            <small style="color: #6c757d; font-size: 12px; display: block; margin-top: 4px;">
+                Upload an image of the item. This will be displayed on the public booking page.
+            </small>
+            <div id="imagePreview" style="margin-top: 10px; display: none;">
+                <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+            </div>
+        </div>
+        
+        <button type="submit" style="background-color: #007bff; color: white; padding: 10px 15px; border:none; cursor: pointer; font-size: 16px;">Save New Item</button>
+    </form>
+</div>
+{% endblock %}

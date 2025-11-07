@@ -1,0 +1,301 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}{{ task.name }} - Setup Task - USAMS{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .task-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .task-header {
+        margin-bottom: 30px;
+    }
+    .task-header h1 {
+        color: #2d3748;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+    }
+    .task-type-badge {
+        font-size: 0.6em;
+        padding: 4px 12px;
+        border-radius: 15px;
+        margin-left: 15px;
+    }
+    .badge-required {
+        background: #fed7d7;
+        color: #c53030;
+    }
+    .badge-recommended {
+        background: #feebc8;
+        color: #c05621;
+    }
+    .badge-optional {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    .task-status {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    .status-complete {
+        background: #48bb78;
+    }
+    .status-pending {
+        background: #e2e8f0;
+    }
+    .status-text {
+        color: #718096;
+        font-size: 0.9em;
+    }
+
+    /* Task Content */
+    .task-content {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    .task-description {
+        color: #4a5568;
+        line-height: 1.6;
+        margin-bottom: 30px;
+    }
+    .task-steps {
+        margin-bottom: 30px;
+    }
+    .task-steps h3 {
+        color: #2d3748;
+        margin-bottom: 15px;
+    }
+    .step-list {
+        list-style: none;
+        padding: 0;
+    }
+    .step-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f7fafc;
+        border-radius: 8px;
+    }
+    .step-number {
+        width: 24px;
+        height: 24px;
+        background: #4299e1;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8em;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+    .step-content {
+        flex-grow: 1;
+    }
+    .step-title {
+        color: #2d3748;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+    .step-description {
+        color: #718096;
+        font-size: 0.9em;
+    }
+
+    /* Action Buttons */
+    .task-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    .btn {
+        padding: 12px 24px;
+        border-radius: 5px;
+        font-weight: 500;
+        text-decoration: none;
+        text-align: center;
+        transition: background-color 0.3s;
+    }
+    .btn-primary {
+        background: #48bb78;
+        color: white;
+    }
+    .btn-primary:hover {
+        background: #38a169;
+    }
+    .btn-secondary {
+        background: #4299e1;
+        color: white;
+    }
+    .btn-secondary:hover {
+        background: #3182ce;
+    }
+    .btn-back {
+        background: #718096;
+        color: white;
+    }
+    .btn-back:hover {
+        background: #4a5568;
+    }
+
+    /* Tips Section */
+    .tips-section {
+        background: #ebf8ff;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 30px;
+    }
+    .tips-section h3 {
+        color: #2c5282;
+        margin-bottom: 15px;
+    }
+    .tips-list {
+        list-style: none;
+        padding: 0;
+    }
+    .tip-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        color: #4a5568;
+    }
+    .tip-item i {
+        color: #4299e1;
+        margin-right: 10px;
+        margin-top: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="task-container">
+    <div class="task-header">
+        <h1>
+            {{ task.name }}
+            <span class="task-type-badge badge-{{ task.task_type }}">
+                {{ task.task_type|title }}
+            </span>
+        </h1>
+        <div class="task-status">
+            <div class="status-indicator {% if is_completed %}status-complete{% else %}status-pending{% endif %}"></div>
+            <span class="status-text">{% if is_completed %}Completed{% else %}Pending{% endif %}</span>
+        </div>
+    </div>
+
+    <div class="task-content">
+        <div class="task-description">
+            {{ task.description }}
+        </div>
+
+        <div class="task-steps">
+            <h3>Steps to Complete</h3>
+            <div class="step-list">
+                {% if task.task_type == 'required' %}
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Review Requirements</div>
+                        <div class="step-description">Make sure you have all necessary information and access ready.</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Complete Setup</div>
+                        <div class="step-description">Follow the instructions to set up this feature.</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">Verify Settings</div>
+                        <div class="step-description">Double-check that everything is configured correctly.</div>
+                    </div>
+                </div>
+                {% endif %}
+                {% if task.task_type == 'recommended' %}
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Review Benefits</div>
+                        <div class="step-description">Understand how this feature will help your business.</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Configure Settings</div>
+                        <div class="step-description">Set up the feature according to your needs.</div>
+                    </div>
+                </div>
+                {% endif %}
+                {% if task.task_type == 'optional' %}
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Evaluate Need</div>
+                        <div class="step-description">Determine if this feature is right for your business.</div>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">Enable Feature</div>
+                        <div class="step-description">Turn on and configure the feature if desired.</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="task-actions">
+            {% if completion_url %}
+                <a href="{{ completion_url }}" class="btn btn-primary">
+                    {% if is_completed %}Update Settings{% else %}Complete Setup{% endif %}
+                </a>
+            {% endif %}
+            {% if not is_completed %}
+                <form method="post" action="{% url 'mark-task-complete' task.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">Mark as Complete</button>
+                </form>
+            {% endif %}
+            <a href="{% url 'setup-checklist' %}" class="btn btn-back">Back to Checklist</a>
+        </div>
+
+        {% if task.task_type != 'optional' %}
+        <div class="tips-section">
+            <h3>Tips for Success</h3>
+            <ul class="tips-list">
+                <li class="tip-item">
+                    <i class="fas fa-lightbulb"></i>
+                    Take your time to configure settings correctly.
+                </li>
+                <li class="tip-item">
+                    <i class="fas fa-check-circle"></i>
+                    Test the feature after setup to ensure it works as expected.
+                </li>
+                <li class="tip-item">
+                    <i class="fas fa-question-circle"></i>
+                    Contact support if you need help with setup.
+                </li>
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

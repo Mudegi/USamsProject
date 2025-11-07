@@ -1,0 +1,86 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    .card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .card h3 {
+        margin-top: 0;
+        color: #555;
+    }
+    .card .count {
+        font-size: 2.5em;
+        font-weight: bold;
+    }
+    .card .count.critical { color: #dc3545; }
+    .card .count.warning { color: #ffc107; }
+    .card .count.info { color: #17a2b8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>USAMS Home Dashboard</h1>
+
+<div class="dashboard-grid">
+    <a href="{% url 'alerts-list' %}" style="text-decoration: none; color: inherit;">
+        <div class="card">
+            <h3>Active Alerts</h3>
+            <p class="count critical">{{ active_alerts_count }}</p>
+        </div>
+    </a>
+    
+    <a href="{% url 'asset-list' %}?status=Rented" style="text-decoration: none; color: inherit;">
+        <div class="card">
+            <h3>Assets Rented Out</h3>
+            <p class="count warning">{{ assets_rented_count }}</p>
+        </div>
+    </a>
+
+    <a href="{% url 'asset-list' %}?status=Maintenance" style="text-decoration: none; color: inherit;">
+        <div class="card">
+            <h3>Needs Maintenance</h3>
+            <p class="count info">{{ assets_in_maintenance_count }}</p>
+        </div>
+    </a>
+</div>
+
+<h2>Customers on Watchlist</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Reason</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for customer in customers_on_watchlist %}
+        <tr>
+            <td>{{ customer.name }}</td>
+            <td>{{ customer.watch_list_reason }}</td>
+            <td>
+                <a href="{% url 'customer-detail' customer.id %}">View & Reconcile</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">No customers are currently on the watchlist.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

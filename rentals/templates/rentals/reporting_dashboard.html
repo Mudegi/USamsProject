@@ -1,0 +1,124 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Reporting Dashboard{% endblock %}
+{% block extra_styles %}
+<style>
+    /* Grid for summary cards */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Adjust min width */
+        gap: 25px; /* Increase gap */
+        margin-bottom: 40px; /* More space below cards */
+    }
+    .card {
+        background: #fff;
+        padding: 25px; /* More padding */
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08); /* Softer shadow */
+        text-align: center;
+        border-top: 4px solid #4CAF50; /* Add a top border color */
+        transition: transform 0.2s ease-in-out; /* Add hover effect */
+    }
+    .card:hover {
+         transform: translateY(-5px); /* Lift card slightly on hover */
+    }
+    .card h3 {
+        margin-top: 0;
+        margin-bottom: 10px; /* Space between title and count */
+        color: #333; /* Darker heading */
+        font-size: 1.1em;
+    }
+    .card .count {
+        font-size: 2.8em; /* Larger count */
+        font-weight: 600; /* Slightly bolder */
+        margin: 0;
+        line-height: 1.1;
+    }
+    /* Specific top border colors for different card types */
+    .card.alerts-card { border-top-color: #dc3545; }
+    .card.rented-card { border-top-color: #ffc107; }
+    .card.maintenance-card { border-top-color: #17a2b8; }
+    .card.reports-link-card { border-top-color: #6c757d; }
+
+    .card .count.critical { color: #dc3545; }
+    .card .count.warning { color: #ffc107; }
+    .card .count.info { color: #17a2b8; }
+
+    /* Grid for charts */
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); /* Min width for charts */
+        gap: 25px;
+    }
+    .chart-container {
+         background: #fff; 
+         padding: 25px; 
+         border-radius: 8px; 
+         box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+     .chart-container h2 {
+         text-align: center;
+         margin-top: 0;
+         margin-bottom: 20px;
+         color: #333;
+     }
+     /* Ensure canvas resizes nicely */
+     canvas { 
+         max-width: 100%; 
+         height: auto !important; /* Override default Chart.js height */
+     }
+</style>
+{% endblock %}
+{% block content %}
+<h1>Reporting Dashboard</h1>
+
+{% if no_company %}
+    <p style="color: red;">You are not assigned to a company. Reports cannot be displayed.</p>
+{% else %}
+    <div class="dashboard-grid">
+        <div class="card alerts-card"> {# Added specific class #}
+            <h3>Active Alerts</h3>
+            <p class="count critical">{{ active_alerts_count }}</p>
+            <p><a href="{% url 'alerts-list' %}">View Alerts &rarr;</a></p>
+        </div>
+        <div class="card rented-card"> {# Added specific class #}
+            <h3>Assets Rented Out</h3>
+            <p class="count warning">{{ assets_rented_count }}</p>
+             <p><a href="{% url 'asset-list' %}?status=Rented">View Rented &rarr;</a></p>
+        </div>
+        <div class="card maintenance-card"> {# Added specific class #}
+            <h3>Needs Maintenance</h3>
+            <p class="count info">{{ assets_in_maintenance_count }}</p>
+             <p><a href="{% url 'asset-list' %}?status=Maintenance">View Maintenance &rarr;</a></p>
+        </div>
+         <div class="card reports-link-card"> {# Added specific class #}
+            <h3>Other Reports</h3>
+            <p style="margin-top: 25px;"><a href="{% url 'site-report' %}">Go to Site Activity Report &rarr;</a></p>
+            </div>
+    </div>
+
+    <div class="chart-grid"> 
+        <div class="chart-container"> {# Use new class #}
+            <h2>Asset Status</h2>
+            <canvas id="assetStatusChart"></canvas>
+        </div>
+
+        <div class="chart-container"> {# Use new class #}
+            <h2>Rentals by Customer (Top 10)</h2>
+            <canvas id="customerRentalsChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // --- Keep the existing Chart.js script here ---
+         document.addEventListener('DOMContentLoaded', function() {
+            // Asset Status Chart code...
+            const assetCtx = document.getElementById('assetStatusChart').getContext('2d');
+            // ... rest of asset chart code ...
+
+            // Customer Rentals Chart code...
+            const customerCtx = document.getElementById('customerRentalsChart').getContext('2d');
+            // ... rest of customer chart code ...
+        });
+    </script>
+{% endif %}
+{% endblock %}

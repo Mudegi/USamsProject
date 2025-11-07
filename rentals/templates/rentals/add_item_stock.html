@@ -1,0 +1,308 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Stock In - Bill Entry{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .bill-form {
+        max-width: 800px;
+        margin: 20px auto;
+        background: #fff;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-radius: 5px;
+    }
+    .form-section {
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    .form-section:last-child {
+        border-bottom: none;
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 15px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+    label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #333;
+        font-size: 14px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+    }
+    .line-item-section {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 4px;
+        margin-top: 15px;
+    }
+    .line-item-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 15px;
+        align-items: end;
+    }
+    .line-item-row input {
+        margin-bottom: 0;
+    }
+    .total-display {
+        background: #e7f3ff;
+        padding: 15px;
+        border-radius: 4px;
+        margin-top: 15px;
+        text-align: right;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-right: 10px;
+    }
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+    .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #007bff;
+    }
+    .info-box {
+        background: #f0f0f0;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        font-size: 14px;
+    }
+    .current-stock {
+        color: #28a745;
+        font-weight: bold;
+    }
+    #total-amount {
+        color: #007bff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bill-form">
+    <a href="{% url 'item-list' %}" class="btn-secondary">&larr; Back to Inventory</a>
+    
+    <h1 style="margin-top: 20px; margin-bottom: 10px;">Stock In - Bill Entry</h1>
+    <p style="color: #6c757d; margin-bottom: 25px;">Enter purchase information to add stock</p>
+    
+    <div class="info-box">
+        <strong>Item:</strong> {{ item.name }} | 
+        <strong>Current Stock:</strong> <span class="current-stock">{{ item.current_stock }}</span> {{ item.unit_of_measure }}
+    </div>
+
+    <form method="POST" id="bill-form">
+        {% csrf_token %}
+        
+        <!-- Supplier/Vendor Section -->
+        <div class="form-section">
+            <div class="section-title">Vendor/Supplier Information</div>
+            
+            <div class="form-group">
+                <label for="supplier_name">Supplier Name <span style="color: red;">*</span></label>
+                {% if suppliers %}
+                <select id="supplier_select" name="supplier_select" onchange="populateSupplier()">
+                    <option value="">-- Select Existing Supplier or Enter New --</option>
+                    {% for supplier in suppliers %}
+                    <option value="{{ supplier.id }}" 
+                            data-name="{{ supplier.name }}"
+                            data-contact="{{ supplier.contact_person }}"
+                            data-email="{{ supplier.email }}"
+                            data-phone="{{ supplier.phone }}"
+                            data-address="{{ supplier.address }}">
+                        {{ supplier.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+                <input type="text" id="supplier_name" name="supplier_name" required style="margin-top: 10px;"
+                       placeholder="Enter supplier name">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contact_person">Contact Person</label>
+                    <input type="text" id="contact_person" name="contact_person">
+                </div>
+                <div class="form-group">
+                    <label for="supplier_email">Email</label>
+                    <input type="email" id="supplier_email" name="supplier_email">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="supplier_phone">Phone</label>
+                    <input type="tel" id="supplier_phone" name="supplier_phone">
+                </div>
+                <div class="form-group">
+                    <label for="supplier_address">Address</label>
+                    <input type="text" id="supplier_address" name="supplier_address">
+                </div>
+            </div>
+        </div>
+
+        <!-- Bill Information Section -->
+        <div class="form-section">
+            <div class="section-title">Bill Information</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="bill_number">Bill Number</label>
+                    <input type="text" id="bill_number" name="bill_number" placeholder="Invoice/Bill # from supplier">
+                </div>
+                <div class="form-group">
+                    <label for="bill_date">Bill Date <span style="color: red;">*</span></label>
+                    <input type="date" id="bill_date" name="bill_date" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="due_date">Due Date</label>
+                <input type="date" id="due_date" name="due_date">
+            </div>
+        </div>
+
+        <!-- Line Items Section -->
+        <div class="form-section">
+            <div class="section-title">Purchase Line Items</div>
+            
+            <div class="line-item-section">
+                <div class="line-item-row">
+                    <div>
+                        <label for="item_name_display">Item</label>
+                        <input type="text" id="item_name_display" value="{{ item.name }}" readonly style="background: #e9ecef;">
+                    </div>
+                    <div>
+                        <label for="quantity_added">Quantity <span style="color: red;">*</span></label>
+                        <input type="number" id="quantity_added" name="quantity_added" min="1" required 
+                               value="1" onchange="calculateTotal()">
+                    </div>
+                    <div>
+                        <label for="unit_cost">Unit Cost ($) <span style="color: red;">*</span></label>
+                        <input type="number" id="unit_cost" name="unit_cost" step="0.01" min="0" required
+                               value="{{ item.unit_cost }}" onchange="calculateTotal()">
+                    </div>
+                    <div>
+                        <label>Total</label>
+                        <input type="text" id="line_total" value="${{ item.unit_cost }}" readonly 
+                               style="background: #e9ecef; font-weight: bold;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="total-display">
+                <div>Total Amount: <span id="total-amount">${{ item.unit_cost }}</span></div>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="form-section">
+            <div class="form-group">
+                <label for="notes">Notes / Memo</label>
+                <textarea id="notes" name="notes" rows="3" placeholder="Additional notes about this purchase..."></textarea>
+            </div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div style="margin-top: 30px; text-align: right;">
+            <button type="submit" class="btn-primary">Receive Bill & Add Stock</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function populateSupplier() {
+    const select = document.getElementById('supplier_select');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('supplier_name').value = option.getAttribute('data-name');
+        document.getElementById('contact_person').value = option.getAttribute('data-contact') || '';
+        document.getElementById('supplier_email').value = option.getAttribute('data-email') || '';
+        document.getElementById('supplier_phone').value = option.getAttribute('data-phone') || '';
+        document.getElementById('supplier_address').value = option.getAttribute('data-address') || '';
+    }
+}
+
+function calculateTotal() {
+    const quantity = parseFloat(document.getElementById('quantity_added').value) || 0;
+    const unitCost = parseFloat(document.getElementById('unit_cost').value) || 0;
+    const total = quantity * unitCost;
+    
+    document.getElementById('line_total').value = '$' + total.toFixed(2);
+    document.getElementById('total-amount').textContent = '$' + total.toFixed(2);
+}
+
+// Set today's date as default if not set
+document.addEventListener('DOMContentLoaded', function() {
+    const billDate = document.getElementById('bill_date');
+    if (!billDate.value) {
+        const today = new Date().toISOString().split('T')[0];
+        billDate.value = today;
+    }
+    calculateTotal();
+    
+    // Also set bill_date value from template if available
+    {% if today %}
+    if (!billDate.value) {
+        billDate.value = '{{ today|date:"Y-m-d" }}';
+    }
+    {% endif %}
+});
+</script>
+{% endblock %}

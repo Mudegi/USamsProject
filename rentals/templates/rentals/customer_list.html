@@ -1,0 +1,71 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Customers{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .status-on-watchlist { color: red; font-weight: bold; }
+    .status-clear { color: green; font-weight: bold; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Customer Dashboard</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center;">
+    <input 
+        type="text" 
+        name="q" 
+        placeholder="Search by name or contact..." 
+        value="{{ search_query }}"
+        hx-get="{% url 'customer-list' %}"
+        hx-trigger="keyup changed delay:500ms"
+        hx-target="#results"
+        hx-push-url="true"
+        style="padding: 10px 14px; flex: 1; min-width: 200px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; transition: border-color 0.2s;">
+    
+    <a href="{% url 'add-customer' %}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        + Add New Customer
+    </a>
+    <a href="{% url 'import-customers' %}" style="display: inline-block; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        Import Customers
+    </a>
+    <a href="{% url 'export-customers' %}{% if search_query %}?q={{ search_query }}{% endif %}" style="display: inline-block; background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        📊 Export to Excel
+    </a>
+</div>
+
+<div class="table-responsive">
+<table>
+    <thead>
+        <tr>
+            <th><a href="?sort={% if current_sort == 'name' %}-name{% else %}name{% endif %}&q={{ search_query }}">Name {% if 'name' in current_sort %}▲{% else %}▼{% endif %}</a></th>
+            <th>Contact Info</th>
+            <th><a href="?sort={% if current_sort == 'is_on_watch_list' %}-is_on_watch_list{% else %}is_on_watch_list{% endif %}&q={{ search_query }}">Watchlist Status {% if 'is_on_watch_list' in current_sort %}▲{% else %}▼{% endif %}</a></th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="results">
+        {% include "rentals/partials/customer_table_rows.html" %}
+    </tbody>
+</table>
+</div>
+
+<div class="pagination" style="margin-top: 20px;">
+    <span class="step-links">
+        {% if customers.has_previous %}
+            <a href="?page=1&sort={{ current_sort }}&q={{ search_query }}">&laquo; first</a>
+            <a href="?page={{ customers.previous_page_number }}&sort={{ current_sort }}&q={{ search_query }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ customers.number }} of {{ customers.paginator.num_pages }}.
+        </span>
+
+        {% if customers.has_next %}
+            <a href="?page={{ customers.next_page_number }}&sort={{ current_sort }}&q={{ search_query }}">next</a>
+            <a href="?page={{ customers.paginator.num_pages }}&sort={{ current_sort }}&q={{ search_query }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endblock %}

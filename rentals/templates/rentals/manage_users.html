@@ -1,0 +1,36 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<h1>Manage Users & Roles</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Roles (Groups)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user_obj in users %}
+        <tr>
+            <td>{{ user_obj.username }}</td>
+            <td>{{ user_obj.email|default:"--" }}</td>
+            <td>
+                {% for group in user_obj.groups.all %}
+                    {{ group.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    No Roles Assigned
+                {% endfor %}
+            </td>
+            <td>
+                <a href="{% url 'edit-user-roles' user_obj.id %}">Edit Roles</a>
+                {# Add links to edit user profile, deactivate, etc. later #}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

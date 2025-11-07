@@ -1,0 +1,26 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Email Verified{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto; text-align: center; padding: 20px;">
+    <div style="background-color: #f8f9fa; border-radius: 8px; padding: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="font-size: 64px; margin-bottom: 20px;">✅</div>
+        <h1 style="color: #28a745; margin-bottom: 20px;">Email Verified Successfully!</h1>
+        <p style="color: #6c757d; margin-bottom: 30px;">Thank you for verifying your email address. Your account is now fully activated.</p>
+        
+        {% if not user.profile.company %}
+            <p style="margin-bottom: 20px;">Ready to get started? Create your company profile to begin using USAMS.</p>
+            <a href="{% url 'create-company' %}" 
+               style="display: inline-block; background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; margin-top: 10px;">
+                Create Company Profile
+            </a>
+        {% else %}
+            <a href="{% url 'home-dashboard' %}" 
+               style="display: inline-block; background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; margin-top: 10px;">
+                Go to Dashboard
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

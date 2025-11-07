@@ -1,0 +1,359 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}System Management - USAMS{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .system-container {
+        max-width: 1400px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .system-header {
+        margin-bottom: 30px;
+    }
+    .system-header h1 {
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    .system-header p {
+        color: #718096;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    .btn {
+        padding: 10px 20px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: background-color 0.3s;
+    }
+    .btn-primary {
+        background: #4299e1;
+        color: white;
+    }
+    .btn-primary:hover {
+        background: #3182ce;
+    }
+    .btn-secondary {
+        background: #48bb78;
+        color: white;
+    }
+    .btn-secondary:hover {
+        background: #38a169;
+    }
+    .btn-warning {
+        background: #ed8936;
+        color: white;
+    }
+    .btn-warning:hover {
+        background: #dd6b20;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .stat-title {
+        color: #718096;
+        font-size: 0.9em;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 10px;
+    }
+    .stat-value {
+        font-size: 2em;
+        font-weight: 600;
+    }
+    .stat-operational {
+        color: #48bb78;
+    }
+    .stat-degraded {
+        color: #ed8936;
+    }
+    .stat-outage {
+        color: #e53e3e;
+    }
+    .stat-maintenance {
+        color: #4299e1;
+    }
+
+    /* Component Grid */
+    .component-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+    .component-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .component-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .component-name {
+        color: #2d3748;
+        font-weight: 500;
+    }
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 15px;
+        font-size: 0.85em;
+    }
+    .status-operational {
+        background: #c6f6d5;
+        color: #2f855a;
+    }
+    .status-degraded {
+        background: #feebc8;
+        color: #c05621;
+    }
+    .status-partial_outage {
+        background: #fed7d7;
+        color: #c53030;
+    }
+    .status-major_outage {
+        background: #feb2b2;
+        color: #9b2c2c;
+    }
+    .status-maintenance {
+        background: #bee3f8;
+        color: #2c5282;
+    }
+
+    /* Incidents Section */
+    .incidents-section {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        margin-bottom: 40px;
+    }
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .section-header h2 {
+        color: #2d3748;
+        margin: 0;
+    }
+    .incident-list {
+        list-style: none;
+        padding: 0;
+    }
+    .incident-item {
+        padding: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .incident-item:last-child {
+        border-bottom: none;
+    }
+    .incident-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+    .incident-title {
+        color: #2d3748;
+        font-weight: 500;
+        margin-right: 20px;
+    }
+    .incident-meta {
+        display: flex;
+        gap: 10px;
+    }
+    .severity-badge {
+        padding: 4px 8px;
+        border-radius: 15px;
+        font-size: 0.85em;
+    }
+    .severity-minor {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    .severity-major {
+        background: #feebc8;
+        color: #c05621;
+    }
+    .severity-critical {
+        background: #fed7d7;
+        color: #c53030;
+    }
+
+    /* Updates Section */
+    .updates-section {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .update-list {
+        list-style: none;
+        padding: 0;
+    }
+    .update-item {
+        padding: 15px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .update-item:last-child {
+        border-bottom: none;
+    }
+    .update-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+    .update-incident {
+        color: #2d3748;
+        font-weight: 500;
+    }
+    .update-time {
+        color: #718096;
+        font-size: 0.9em;
+    }
+    .update-message {
+        color: #4a5568;
+        font-size: 0.95em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="system-container">
+    <div class="system-header">
+        <h1>System Management</h1>
+        <p>Monitor and manage system components, incidents, and maintenance</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <a href="{% url 'manage-components' %}" class="btn btn-primary">
+            Manage Components
+        </a>
+        <a href="{% url 'manage-incidents' %}" class="btn btn-warning">
+            Manage Incidents
+        </a>
+        <a href="{% url 'manage-maintenance' %}" class="btn btn-secondary">
+            Manage Maintenance
+        </a>
+        <a href="{% url 'system-metrics' %}" class="btn btn-primary">
+            View Metrics
+        </a>
+    </div>
+
+    <!-- Component Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-title">Operational</div>
+            <div class="stat-value stat-operational">{{ component_stats.operational }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Degraded</div>
+            <div class="stat-value stat-degraded">{{ component_stats.degraded }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Partial Outage</div>
+            <div class="stat-value stat-outage">{{ component_stats.partial_outage }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Major Outage</div>
+            <div class="stat-value stat-outage">{{ component_stats.major_outage }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-title">Maintenance</div>
+            <div class="stat-value stat-maintenance">{{ component_stats.maintenance }}</div>
+        </div>
+    </div>
+
+    <!-- Component Grid -->
+    <div class="component-grid">
+        {% for component in components %}
+        <div class="component-card">
+            <div class="component-header">
+                <span class="component-name">{{ component.name }}</span>
+                <span class="status-badge status-{{ component.status }}">
+                    {{ component.get_status_display }}
+                </span>
+            </div>
+            <div class="component-description">
+                {{ component.description }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Active Incidents -->
+    {% if active_incidents %}
+    <div class="incidents-section">
+        <div class="section-header">
+            <h2>Active Incidents</h2>
+            <a href="{% url 'manage-incidents' %}" class="btn btn-warning">Manage</a>
+        </div>
+        <ul class="incident-list">
+            {% for incident in active_incidents %}
+            <li class="incident-item">
+                <div class="incident-header">
+                    <h3 class="incident-title">{{ incident.title }}</h3>
+                    <div class="incident-meta">
+                        <span class="severity-badge severity-{{ incident.severity }}">
+                            {{ incident.get_severity_display }}
+                        </span>
+                        <span class="status-badge status-{{ incident.status }}">
+                            {{ incident.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="incident-description">
+                    {{ incident.description }}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- Recent Updates -->
+    {% if recent_updates %}
+    <div class="updates-section">
+        <div class="section-header">
+            <h2>Recent Updates</h2>
+        </div>
+        <ul class="update-list">
+            {% for update in recent_updates %}
+            <li class="update-item">
+                <div class="update-header">
+                    <span class="update-incident">{{ update.incident.title }}</span>
+                    <span class="update-time">{{ update.created_at|timesince }} ago</span>
+                </div>
+                <div class="update-message">{{ update.message }}</div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

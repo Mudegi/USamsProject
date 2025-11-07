@@ -1,0 +1,27 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Edit Roles for {{ user_to_edit.username }}{% endblock %}
+
+{% block content %}
+<h1>Edit Roles for: {{ user_to_edit.username }}</h1>
+<a href="{% url 'manage-users' %}">&larr; Back to Users List</a>
+
+<form method="POST" style="margin-top: 20px;">
+    {% csrf_token %}
+    <h2>Assign Roles (Groups):</h2>
+    <p>Select the roles this user should have.</p>
+
+    {% for group in all_groups %}
+        <div style="margin-bottom: 10px;">
+            <label>
+                <input type="checkbox" name="groups" value="{{ group.id }}"
+                       {% if group in user_groups %}checked{% endif %}> 
+                {{ group.name }}
+            </label>
+        </div>
+    {% empty %}
+        <p>No roles have been created yet. <a href="{% url 'manage-roles' %}">Create roles here</a>.</p>
+    {% endfor %}
+
+    <button type="submit" style="background-color: #28a745; color: white; padding: 10px 15px; border: none; cursor: pointer; font-size: 16px; margin-top: 15px;">Save Roles</button>
+</form>
+{% endblock %}

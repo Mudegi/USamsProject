@@ -1,0 +1,58 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Edit Item{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: auto; background: #fff; padding: 20px;">
+    <a href="{% url 'item-list' %}">&larr; Back to Inventory List</a>
+    <h1>Edit: {{ item.name }}</h1>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Item Name:</label>
+            <input type="text" name="name" value="{{ item.name }}" required style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Category:</label>
+            <input type="text" name="category" value="{{ item.category }}" required style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Current Stock:</label>
+            <input type="number" name="current_stock" value="{{ item.current_stock }}" min="0" required style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Daily Rental Rate:</label>
+            <input type="number" name="daily_rental_rate" value="{{ item.daily_rental_rate|floatformat:2 }}" step="0.01" required style="width: 100%; padding: 8px;">
+        </div>
+         <div style="margin-bottom: 15px;">
+            <label>Unit Replacement Cost:</label>
+            <input type="number" name="unit_replacement_cost" value="{{ item.unit_replacement_cost|floatformat:2 }}" step="0.01" required style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Late Return Penalty Rate (per unit/day):</label>
+            <input type="number" name="late_return_penalty_rate" value="{{ item.late_return_penalty_rate|floatformat:2 }}" step="0.01" required style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Low Stock Threshold:</label>
+            <input type="number" name="low_stock_threshold" value="{{ item.low_stock_threshold }}" min="0" required style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Item Image:</label>
+            {% if item.image %}
+                <div style="margin-bottom: 10px;">
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+                    <p style="font-size: 12px; color: #666; margin-top: 5px;">Current image</p>
+                </div>
+            {% endif %}
+            <input type="file" name="image" accept="image/*" style="width: 100%; padding: 8px;">
+            <small style="color: #6c757d; font-size: 12px; display: block; margin-top: 4px;">
+                Upload a new image to replace the current one. Leave empty to keep current image.
+            </small>
+            <div id="imagePreview" style="margin-top: 10px; display: none;">
+                <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+            </div>
+        </div>
+        <button type="submit">Update Item</button>
+    </form>
+</div>
+{% endblock %}

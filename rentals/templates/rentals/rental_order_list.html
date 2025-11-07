@@ -1,0 +1,60 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Rental Orders{% endblock %}
+
+{% block content %}
+<h1>Rental Orders</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center;">
+    <input
+        type="text"
+        name="q"
+        placeholder="Search by Customer or Order Number..."
+        value="{{ search_query }}"
+        hx-get="{% url 'order-list' %}"
+        hx-trigger="keyup changed delay:500ms, search"
+        hx-target="#results"
+        hx-push-url="true"
+        style="padding: 10px 14px; flex: 1; min-width: 200px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; transition: border-color 0.2s;">
+    
+    <a href="{% url 'create-rental-order' %}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        + New Rental Order
+    </a>
+</div>
+
+<div class="table-responsive">
+<table>
+    <thead>
+        <tr>
+            <th><a href="?sort={% if current_sort == 'company_order_number' %}-company_order_number{% else %}company_order_number{% endif %}&q={{ search_query }}">Order # {% if 'company_order_number' in current_sort %}{% if current_sort == 'company_order_number' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'customer__name' %}-customer__name{% else %}customer__name{% endif %}&q={{ search_query }}">Customer {% if 'customer__name' in current_sort %}{% if current_sort == 'customer__name' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'checkout_date' %}-checkout_date{% else %}checkout_date{% endif %}&q={{ search_query }}">Checkout Date {% if 'checkout_date' in current_sort %}{% if current_sort == 'checkout_date' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'expected_return_date' %}-expected_return_date{% else %}expected_return_date{% endif %}&q={{ search_query }}">Expected Return {% if 'expected_return_date' in current_sort %}{% if current_sort == 'expected_return_date' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="results">
+        {% include "rentals/partials/rental_order_table_rows.html" %}
+    </tbody>
+</table>
+</div>
+
+{% if orders.has_other_pages %} {# Only show if needed #}
+<div class="pagination" style="margin-top: 20px;">
+    <span class="step-links">
+        {% if orders.has_previous %}
+            <a href="?page=1&sort={{ current_sort }}&q={{ search_query }}">&laquo; first</a>
+            <a href="?page={{ orders.previous_page_number }}&sort={{ current_sort }}&q={{ search_query }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ orders.number }} of {{ orders.paginator.num_pages }}.
+        </span>
+
+        {% if orders.has_next %}
+            <a href="?page={{ orders.next_page_number }}&sort={{ current_sort }}&q={{ search_query }}">next</a>
+            <a href="?page={{ orders.paginator.num_pages }}&sort={{ current_sort }}&q={{ search_query }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endif %}
+{% endblock %}

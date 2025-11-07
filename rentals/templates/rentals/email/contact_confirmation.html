@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #2c5282;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .content {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Thank You for Contacting Us</h2>
+        </div>
+        <div class="content">
+            <p>Dear {{ name }},</p>
+            <p>Thank you for reaching out to us. We have received your message and will get back to you as soon as possible.</p>
+            <p>In the meantime, you might want to:</p>
+            <ul>
+                <li>Check out our <a href="{{ site_url }}/subscription/plans/">subscription plans</a></li>
+                <li>Read our <a href="{{ site_url }}/help/">documentation</a></li>
+                <li>Start your <a href="{{ site_url }}/signup/">free trial</a></li>
+            </ul>
+            <p>Best regards,<br>The USAMS Team</p>
+        </div>
+        <div class="footer">
+            <p>This is an automated response. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Income Details{% endblock %}
+
+{% block content %}
+<h1>Income Details</h1>
+
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #e0e0e0;">
+            <div>
+                <h2 style="margin: 0; color: #2c3e50;">{{ income.get_income_source_display }}</h2>
+                <p style="margin: 8px 0 0 0; color: #6c757d;">Recorded on {{ income.created_at|date:"F d, Y" }}</p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 36px; font-weight: bold; color: #28a745;">${{ income.amount|floatformat:2 }}</div>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            <div>
+                <div style="font-size: 12px; color: #6c757d; margin-bottom: 4px;">Payment Date</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ income.payment_date|date:"F d, Y" }}</div>
+            </div>
+            <div>
+                <div style="font-size: 12px; color: #6c757d; margin-bottom: 4px;">Payment Method</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ income.get_payment_method_display }}</div>
+            </div>
+            <div>
+                <div style="font-size: 12px; color: #6c757d; margin-bottom: 4px;">Customer</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">
+                    {% if income.customer %}
+                        <a href="{% url 'customer-detail' income.customer.id %}" style="color: #667eea; text-decoration: none;">{{ income.customer.name }}</a>
+                    {% else %}
+                        <span style="color: #6c757d;">N/A</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div>
+                <div style="font-size: 12px; color: #6c757d; margin-bottom: 4px;">Reference Number</div>
+                <div style="font-size: 16px; font-weight: 500; color: #2c3e50;">{{ income.reference_number|default:"—" }}</div>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <div style="font-size: 12px; color: #6c757d; margin-bottom: 8px;">Description</div>
+            <div style="font-size: 16px; color: #2c3e50; padding: 12px; background: #f8f9fa; border-radius: 6px;">{{ income.description|default:"—" }}</div>
+        </div>
+        
+        {% if income.base_rental_amount > 0 or income.late_fee_amount > 0 or income.damage_fee_amount > 0 or income.deposit_amount > 0 %}
+        <div style="margin-bottom: 30px;">
+            <div style="font-size: 14px; font-weight: 600; color: #2c3e50; margin-bottom: 12px;">Amount Breakdown</div>
+            <div style="background: #f8f9fa; padding: 16px; border-radius: 6px;">
+                {% if income.base_rental_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: #6c757d;">Base Rental:</span>
+                    <span style="font-weight: 500; color: #2c3e50;">${{ income.base_rental_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                {% if income.late_fee_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: #6c757d;">Late Fees:</span>
+                    <span style="font-weight: 500; color: #2c3e50;">${{ income.late_fee_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                {% if income.damage_fee_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: #6c757d;">Damage/Replacement Fees:</span>
+                    <span style="font-weight: 500; color: #2c3e50;">${{ income.damage_fee_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                {% if income.deposit_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: #6c757d;">Deposit:</span>
+                    <span style="font-weight: 500; color: #2c3e50;">${{ income.deposit_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                <div style="display: flex; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 2px solid #dee2e6;">
+                    <span style="font-weight: 600; color: #2c3e50;">Total:</span>
+                    <span style="font-weight: 600; font-size: 18px; color: #28a745;">${{ income.amount|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if income.notes %}
+        <div style="margin-bottom: 30px;">
+            <div style="font-size: 12px; color: #6c757d; margin-bottom: 8px;">Notes</div>
+            <div style="font-size: 16px; color: #2c3e50; padding: 12px; background: #f8f9fa; border-radius: 6px; white-space: pre-wrap;">{{ income.notes }}</div>
+        </div>
+        {% endif %}
+        
+        <div style="margin-bottom: 20px;">
+            <div style="font-size: 12px; color: #6c757d; margin-bottom: 8px;">Related Transactions</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                {% if income.rental_order %}
+                    <a href="{% url 'order-list' %}" style="padding: 6px 12px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 14px;">
+                        Rental Order #{{ income.rental_order.company_order_number }}
+                    </a>
+                {% endif %}
+                {% if income.booking %}
+                    <a href="{% url 'booking-detail' income.booking.id %}" style="padding: 6px 12px; background: #17a2b8; color: white; text-decoration: none; border-radius: 4px; font-size: 14px;">
+                        Booking {{ income.booking.booking_number }}
+                    </a>
+                {% endif %}
+                {% if income.dispatch_log %}
+                    <a href="{% url 'asset-detail' income.dispatch_log.asset.id %}" style="padding: 6px 12px; background: #f39c12; color: white; text-decoration: none; border-radius: 4px; font-size: 14px;">
+                        Dispatch: {{ income.dispatch_log.asset.name }}
+                    </a>
+                {% endif %}
+                {% if income.invoice %}
+                    <a href="{% url 'invoice-detail' income.invoice.id %}" style="padding: 6px 12px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 14px;">
+                        Invoice #{{ income.invoice.invoice_number }}
+                    </a>
+                {% endif %}
+                {% if not income.rental_order and not income.booking and not income.dispatch_log and not income.invoice %}
+                    <span style="color: #6c757d; font-size: 14px;">No related transactions</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if income.recorded_by %}
+        <div style="padding-top: 20px; border-top: 1px solid #e0e0e0;">
+            <div style="font-size: 12px; color: #6c757d;">Recorded by {{ income.recorded_by.get_full_name|default:income.recorded_by.username }} on {{ income.created_at|date:"F d, Y g:i A" }}</div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div style="display: flex; gap: 12px; justify-content: center;">
+        <a href="{% url 'income-list' %}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+            <i class="fas fa-arrow-left"></i> Back to Income List
+        </a>
+        <a href="{% url 'income-dashboard' %}" style="display: inline-block; background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}
+

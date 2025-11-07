@@ -1,0 +1,266 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Subscriptions - Admin - USAMS{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .subscription-container {
+        max-width: 1400px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .subscription-header {
+        margin-bottom: 30px;
+    }
+    .subscription-header h1 {
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    .subscription-header p {
+        color: #718096;
+    }
+
+    /* Filters */
+    .filters {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    .filter-form {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+    .filter-group {
+        flex-grow: 1;
+    }
+    .filter-label {
+        display: block;
+        color: #4a5568;
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+    .filter-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        color: #2d3748;
+    }
+    .filter-input:focus {
+        outline: none;
+        border-color: #4299e1;
+    }
+    .filter-button {
+        align-self: flex-end;
+        padding: 8px 16px;
+        background: #4299e1;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    .filter-button:hover {
+        background: #3182ce;
+    }
+
+    /* Subscription Table */
+    .subscription-table {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .table th {
+        background: #f7fafc;
+        padding: 15px;
+        text-align: left;
+        color: #4a5568;
+        font-weight: 500;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    .table td {
+        padding: 15px;
+        border-bottom: 1px solid #e2e8f0;
+        color: #2d3748;
+    }
+    .table tr:last-child td {
+        border-bottom: none;
+    }
+    .table tr:hover {
+        background: #f7fafc;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 15px;
+        font-size: 0.85em;
+        font-weight: 500;
+    }
+    .status-active {
+        background: #c6f6d5;
+        color: #2f855a;
+    }
+    .status-past_due {
+        background: #feebc8;
+        color: #c05621;
+    }
+    .status-canceled {
+        background: #fed7d7;
+        color: #c53030;
+    }
+    .view-link {
+        color: #4299e1;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .view-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+    }
+    .pagination-link {
+        padding: 8px 12px;
+        margin: 0 5px;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        color: #4a5568;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+    .pagination-link:hover {
+        background: #f7fafc;
+    }
+    .pagination-link.active {
+        background: #4299e1;
+        color: white;
+        border-color: #4299e1;
+    }
+    .pagination-link.disabled {
+        color: #cbd5e0;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="subscription-container">
+    <div class="subscription-header">
+        <h1>Subscriptions</h1>
+        <p>Manage and monitor all subscriptions</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+        <form class="filter-form" method="GET">
+            <div class="filter-group">
+                <label class="filter-label" for="search">Search</label>
+                <input type="text" id="search" name="search" class="filter-input" 
+                       placeholder="Search by company name or email"
+                       value="{{ request.GET.search }}">
+            </div>
+            <div class="filter-group">
+                <label class="filter-label" for="status">Status</label>
+                <select id="status" name="status" class="filter-input">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label" for="plan">Plan</label>
+                <select id="plan" name="plan" class="filter-input">
+                    <option value="">All Plans</option>
+                    {% for value, label in plan_choices %}
+                    <option value="{{ value }}" {% if request.GET.plan == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="filter-button">Apply Filters</button>
+        </form>
+    </div>
+
+    <!-- Subscription Table -->
+    <div class="subscription-table">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Start Date</th>
+                    <th>Next Billing</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for subscription in subscriptions %}
+                <tr>
+                    <td>
+                        {{ subscription.company.name }}
+                        <div style="font-size: 0.9em; color: #718096;">
+                            {{ subscription.company.email }}
+                        </div>
+                    </td>
+                    <td>{{ subscription.plan.name }}</td>
+                    <td>
+                        <span class="status-badge status-{{ subscription.status }}">
+                            {{ subscription.status|title }}
+                        </span>
+                    </td>
+                    <td>{{ subscription.created_at|date:"M d, Y" }}</td>
+                    <td>{{ subscription.current_period_end|date:"M d, Y" }}</td>
+                    <td>${{ subscription.plan.price_monthly|floatformat:2 }}/mo</td>
+                    <td>
+                        <a href="{% url 'subscription-detail' subscription.id %}" class="view-link">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 30px;">
+                        No subscriptions found matching your filters.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        {% if subscriptions.has_previous %}
+        <a href="?page=1" class="pagination-link">&laquo; First</a>
+        <a href="?page={{ subscriptions.previous_page_number }}" class="pagination-link">Previous</a>
+        {% endif %}
+
+        <span class="pagination-link active">
+            Page {{ subscriptions.number }} of {{ subscriptions.paginator.num_pages }}
+        </span>
+
+        {% if subscriptions.has_next %}
+        <a href="?page={{ subscriptions.next_page_number }}" class="pagination-link">Next</a>
+        <a href="?page={{ subscriptions.paginator.num_pages }}" class="pagination-link">Last &raquo;</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

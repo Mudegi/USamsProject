@@ -1,0 +1,39 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Return Items for Order {{ order.id }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: auto; background: #fff; padding: 20px;">
+    <a href="{% url 'order-list' %}" style="text-decoration: none; color: #4CAF50;">&larr; Back to Rentals List</a>
+    <h1>Return Items for Order #{{ order.id }}</h1>
+    <p><strong>Customer:</strong> {{ order.customer.name }}</p>
+    <p><strong>Expected Return:</strong> {{ order.expected_return_date }}</p>
+    <hr>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 20px;">
+            <label for="actual_return_date" style="font-weight: bold;">Actual Return Date:</label>
+            <input type="date" id="actual_return_date" name="actual_return_date" required style="padding: 8px;">
+        </div>
+
+        <h2>Items:</h2>
+        {% for line in line_items %}
+        <div style="border: 1px solid #eee; padding: 15px; margin-bottom: 10px;">
+            <h4>{{ line.item.name }} ({{ line.quantity }} rented)</h4>
+            <div style="display: flex; gap: 20px;">
+                <div>
+                    <label for="returned_{{ line.id }}">Quantity Returned:</label>
+                    <input type="number" id="returned_{{ line.id }}" name="returned_{{ line.id }}" value="{{ line.quantity }}" min="0" max="{{ line.quantity }}" required style="padding: 8px; width: 80px;">
+                </div>
+                <div>
+                    <label for="damaged_{{ line.id }}">Quantity Damaged:</label>
+                    <input type="number" id="damaged_{{ line.id }}" name="damaged_{{ line.id }}" value="0" min="0" max="{{ line.quantity }}" required style="padding: 8px; width: 80px;">
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <button type="submit" style="background-color: #28a745; color: white; padding: 10px 15px; border:none; cursor: pointer; font-size: 16px; margin-top: 20px;">Process Return</button>
+    </form>
+</div>
+{% endblock %}

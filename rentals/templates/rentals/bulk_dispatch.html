@@ -1,0 +1,326 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Bulk Dispatch{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .page-header {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .page-title {
+        color: #2c3e50;
+        font-size: 24px;
+        margin: 0 0 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .page-title::before {
+        content: '🚚';
+        font-size: 28px;
+    }
+    .form-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 25px;
+    }
+    .form-section {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+    .form-section-title {
+        font-size: 18px;
+        color: #2c3e50;
+        margin: 0 0 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+    .form-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+    .form-input:focus {
+        border-color: #4CAF50;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+    .radio-group {
+        display: flex;
+        gap: 20px;
+        margin-top: 10px;
+    }
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .radio-option:hover {
+        background: #f8f9fa;
+    }
+    .radio-option.active {
+        background: #e8f5e9;
+        border-color: #4CAF50;
+        color: #2c3e50;
+    }
+    .radio-option input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #4CAF50;
+    }
+    .select-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #495057;
+        background-color: white;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .select-input:focus {
+        border-color: #4CAF50;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+    .asset-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    .asset-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .asset-card:hover {
+        background: #f8f9fa;
+        border-color: #4CAF50;
+        transform: translateY(-1px);
+    }
+    .asset-card.selected {
+        background: #e8f5e9;
+        border-color: #4CAF50;
+    }
+    .asset-card input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: #4CAF50;
+    }
+    .asset-info {
+        flex: 1;
+    }
+    .asset-name {
+        font-weight: 500;
+        color: #2c3e50;
+        margin-bottom: 4px;
+    }
+    .asset-serial {
+        font-size: 12px;
+        color: #6c757d;
+    }
+    .submit-section {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e9ecef;
+        text-align: right;
+    }
+    .btn-submit {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-submit:hover {
+        background: #45a049;
+        transform: translateY(-1px);
+    }
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+    .empty-state h3 {
+        margin: 10px 0;
+        color: #495057;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Bulk Dispatch Assets</h1>
+    </div>
+
+    <div class="form-container">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <span>📍</span> Dispatch Destination
+                </h2>
+                <div class="form-group">
+                    <label class="form-label">Select Dispatch Type:</label>
+                    <div class="radio-group">
+                        <label class="radio-option" onclick="toggleDestination('customer')">
+                            <input type="radio" name="dispatch_type" value="customer" required>
+                            <span>👤 To a Customer</span>
+                        </label>
+                        <label class="radio-option" onclick="toggleDestination('site')">
+                            <input type="radio" name="dispatch_type" value="site" required>
+                            <span>🏢 To a Site</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="customer-select" class="form-group" style="display:none;">
+                    <label class="form-label" for="customer">Select Customer:</label>
+                    <select id="customer" name="customer" class="select-input">
+                        <option value="">-- Select a Customer --</option>
+                        {% for customer in customers %}
+                            <option value="{{ customer.id }}">{{ customer.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="site-select" class="form-group" style="display:none;">
+                    <label class="form-label" for="site">Select Site:</label>
+                    <select id="site" name="site" class="select-input">
+                        <option value="">-- Select a Site --</option>
+                        {% for site in sites %}
+                            <option value="{{ site.id }}">{{ site.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <span>📅</span> Dispatch Details
+                </h2>
+                <div class="form-group">
+                    <label class="form-label" for="expected_return_date">Expected Return Date:</label>
+                    <input type="date" id="expected_return_date" name="expected_return_date" 
+                           class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="condition_out">Condition Notes:</label>
+                    <input type="text" id="condition_out" name="condition_out" 
+                           class="form-input" value="Good" required
+                           placeholder="Enter condition notes...">
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <span>📦</span> Select Assets
+                </h2>
+                {% if available_assets %}
+                    <div class="asset-grid">
+                        {% for asset in available_assets %}
+                            <label class="asset-card">
+                                <input type="checkbox" name="asset_ids" value="{{ asset.id }}">
+                                <div class="asset-info">
+                                    <div class="asset-name">{{ asset.name }}</div>
+                                    <div class="asset-serial">{{ asset.serial_number }}</div>
+                                </div>
+                            </label>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <span style="font-size: 48px;">📦</span>
+                        <h3>No Available Assets</h3>
+                        <p>There are no assets available for dispatch at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="submit-section">
+                <button type="submit" class="btn-submit">
+                    <span>🚚</span> Dispatch Selected Assets
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleDestination(type) {
+        // Hide both sections first
+        document.getElementById('customer-select').style.display = 'none';
+        document.getElementById('site-select').style.display = 'none';
+        
+        // Show the selected section
+        document.getElementById(type + '-select').style.display = 'block';
+        
+        // Update radio button styles
+        document.querySelectorAll('.radio-option').forEach(option => {
+            option.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+    }
+
+    // Add click handler for asset cards
+    document.querySelectorAll('.asset-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Don't trigger if clicking the checkbox directly
+            if (e.target.type !== 'checkbox') {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+            }
+            // Toggle selected class
+            this.classList.toggle('selected', this.querySelector('input[type="checkbox"]').checked);
+        });
+    });
+</script>
+{% endblock %}

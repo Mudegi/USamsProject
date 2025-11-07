@@ -1,0 +1,68 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Serialized Assets{% endblock %}
+
+{% block content %}
+<h1>Serialized Asset Dashboard</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center;">
+    <input 
+        type="text" 
+        name="q" 
+        placeholder="Search by name or serial..." 
+        value="{{ search_query }}"
+        hx-get="{% url 'asset-list' %}"
+        hx-trigger="keyup changed delay:500ms"
+        hx-target="#results"
+        hx-push-url="true"
+        style="padding: 10px 14px; flex: 1; min-width: 200px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; transition: border-color 0.2s;">
+    
+    <a href="{% url 'add-asset' %}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        + Add New Asset
+    </a>
+    <a href="{% url 'import-assets' %}" style="display: inline-block; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        Import Assets
+    </a>
+    <a href="{% url 'bulk-dispatch' %}" style="display: inline-block; background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: #333; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        Bulk Dispatch
+    </a>
+    <a href="{% url 'bulk-site-return' %}" style="display: inline-block; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+        Bulk Site Return
+    </a>
+</div>
+
+<div class="table-responsive">
+<table>
+    <thead>
+        <tr>
+            <th><a href="?sort={% if current_sort == 'id' %}-id{% else %}id{% endif %}&q={{ search_query }}">ID {% if 'id' in current_sort %}{% if current_sort == 'id' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'name' %}-name{% else %}name{% endif %}&q={{ search_query }}">Name {% if 'name' in current_sort %}{% if current_sort == 'name' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'serial_number' %}-serial_number{% else %}serial_number{% endif %}&q={{ search_query }}">Serial Number {% if 'serial_number' in current_sort %}{% if current_sort == 'serial_number' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th><a href="?sort={% if current_sort == 'status' %}-status{% else %}status{% endif %}&q={{ search_query }}">Status {% if 'status' in current_sort %}{% if current_sort == 'status' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="results">
+        {% include "rentals/partials/asset_table_rows.html" %}
+    </tbody>
+</table>
+</div>
+
+<div class="pagination" style="margin-top: 20px;">
+    <span class="step-links">
+        {% if assets.has_previous %}
+            <a href="?page=1&sort={{ current_sort }}&q={{ search_query }}">&laquo; first</a>
+            <a href="?page={{ assets.previous_page_number }}&sort={{ current_sort }}&q={{ search_query }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ assets.number }} of {{ assets.paginator.num_pages }}.
+        </span>
+
+        {% if assets.has_next %}
+            <a href="?page={{ assets.next_page_number }}&sort={{ current_sort }}&q={{ search_query }}">next</a>
+            <a href="?page={{ assets.paginator.num_pages }}&sort={{ current_sort }}&q={{ search_query }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endblock %}

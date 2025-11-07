@@ -1,0 +1,122 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Invoices{% endblock %}
+
+{% block content %}
+<h1>Invoices</h1>
+
+<div style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+    <!-- Filters -->
+    <form method="get" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; flex: 1; min-width: 200px;">
+        <select name="type" style="padding: 10px 14px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; flex: 1; min-width: 150px;">
+            <option value="">All Types</option>
+            {% for type_code, type_name in invoice_types %}
+                <option value="{{ type_code }}" {% if current_type == type_code %}selected{% endif %}>{{ type_name }}</option>
+            {% endfor %}
+        </select>
+        
+        <select name="status" style="padding: 10px 14px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; flex: 1; min-width: 150px;">
+            <option value="">All Statuses</option>
+            {% for status_code, status_name in statuses %}
+                <option value="{{ status_code }}" {% if current_status == status_code %}selected{% endif %}>{{ status_name }}</option>
+            {% endfor %}
+        </select>
+        
+        <select name="customer" style="padding: 10px 14px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; flex: 1; min-width: 150px;">
+            <option value="">All Customers</option>
+            {% for customer in customers %}
+                <option value="{{ customer.id }}" {% if current_customer == customer.id|stringformat:"s" %}selected{% endif %}>{{ customer.name }}</option>
+            {% endfor %}
+        </select>
+        
+        <button type="submit" style="padding: 10px 20px; background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+            Filter
+        </button>
+        
+        {% if current_type or current_status or current_customer %}
+        <a href="{% url 'invoice-list' %}" style="padding: 10px 20px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+            Clear Filters
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="table-responsive">
+<table>
+    <thead>
+        <tr>
+            <th>Invoice #</th>
+            <th>Type</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Due Date</th>
+            <th>Total Amount</th>
+            <th>Balance Due</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for invoice in page_obj %}
+        <tr>
+            <td><strong>{{ invoice.invoice_number }}</strong></td>
+            <td>{{ invoice.get_invoice_type_display }}</td>
+            <td>{{ invoice.customer.name }}</td>
+            <td>{{ invoice.invoice_date|date:"M d, Y" }}</td>
+            <td>{% if invoice.due_date %}{{ invoice.due_date|date:"M d, Y" }}{% else %}—{% endif %}</td>
+            <td>${{ invoice.total_amount|floatformat:2 }}</td>
+            <td>
+                {% if invoice.balance_due > 0 %}
+                    <span style="color: #dc3545; font-weight: bold;">${{ invoice.balance_due|floatformat:2 }}</span>
+                {% else %}
+                    <span style="color: #28a745;">$0.00</span>
+                {% endif %}
+            </td>
+            <td>
+                <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;
+                    {% if invoice.status == 'paid' %}background-color: #d4edda; color: #155724;
+                    {% elif invoice.status == 'overdue' %}background-color: #f8d7da; color: #721c24;
+                    {% elif invoice.status == 'sent' %}background-color: #d1ecf1; color: #0c5460;
+                    {% elif invoice.status == 'cancelled' %}background-color: #e2e3e5; color: #383d41;
+                    {% else %}background-color: #fff3cd; color: #856404;{% endif %}">
+                    {{ invoice.get_status_display|upper }}
+                </span>
+            </td>
+            <td>
+                <a href="{% url 'invoice-detail' invoice.id %}" style="color: #007bff; text-decoration: none; margin-right: 10px;">View</a>
+                <a href="{% url 'view-invoice-pdf' invoice.id %}" target="_blank" style="color: #28a745; text-decoration: none; margin-right: 10px;">PDF</a>
+                <a href="{% url 'invoice-print' invoice.id %}" target="_blank" style="color: #dc3545; text-decoration: none; margin-right: 10px;">🖨️ Print</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="9" style="text-align: center; padding: 40px; color: #6c757d;">
+                <p style="font-size: 18px;">No invoices found.</p>
+                <p>Invoices are automatically created when you dispatch assets to customers or generate invoices for rental orders.</p>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination" style="margin-top: 20px;">
+    <span class="step-links">
+        {% if page_obj.has_previous %}
+            <a href="?page=1&type={{ current_type }}&status={{ current_status }}&customer={{ current_customer }}">&laquo; first</a>
+            <a href="?page={{ page_obj.previous_page_number }}&type={{ current_type }}&status={{ current_status }}&customer={{ current_customer }}">previous</a>
+        {% endif %}
+
+        <span class="current">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&type={{ current_type }}&status={{ current_status }}&customer={{ current_customer }}">next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}&type={{ current_type }}&status={{ current_status }}&customer={{ current_customer }}">last &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,14 @@
+{% extends 'rentals/email/base_email.html' %}
+
+{% block content %}
+<h2 style="color: #333; margin-top: 0;">{{ notification.title }}</h2>
+
+<p>{{ notification.message|safe }}</p>
+
+{% if notification.action_url %}
+<div style="text-align: center;">
+    <a href="{{ site_url }}{{ notification.action_url }}" class="button">View Details</a>
+</div>
+{% endif %}
+{% endblock %}
+

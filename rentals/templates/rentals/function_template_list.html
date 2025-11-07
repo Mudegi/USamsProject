@@ -1,0 +1,70 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Function Templates{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 class="page-title">
+                    <span>📋</span> Function Templates
+                </h1>
+                <p style="color: #6c757d; margin-top: 10px;">Create reusable templates for quick function setup</p>
+            </div>
+            <a href="{% url 'function-template-create' %}" class="btn btn-primary">
+                <span>➕</span> Create Template
+            </a>
+        </div>
+    </div>
+
+    {% if templates %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+            {% for template in templates %}
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3 style="margin: 0; color: #2c3e50;">{{ template.name }}</h3>
+                        {% if not template.is_active %}
+                            <span style="background: #ffebee; color: #c62828; padding: 4px 8px; border-radius: 4px; font-size: 12px;">Inactive</span>
+                        {% endif %}
+                    </div>
+                    <div class="section-content">
+                        {% if template.description %}
+                            <p style="color: #6c757d; margin-bottom: 15px;">{{ template.description|truncatewords:20 }}</p>
+                        {% endif %}
+                        
+                        <div style="margin-bottom: 15px;">
+                            <strong style="color: #2c3e50;">Items:</strong>
+                            <span style="color: #6c757d;">{{ template.template_items.count }} item(s)</span>
+                        </div>
+                        
+                        {% if template.default_location %}
+                            <div style="margin-bottom: 10px; color: #6c757d; font-size: 14px;">
+                                <strong>Default Location:</strong> {{ template.default_location }}
+                            </div>
+                        {% endif %}
+                        
+                        <div style="display: flex; gap: 8px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                            <a href="{% url 'function-template-detail' template.id %}" class="btn" style="background: #3498db; color: white; flex: 1;">
+                                View
+                            </a>
+                            <a href="{% url 'function-create-from-template' template.id %}" class="btn" style="background: #28a745; color: white; flex: 1;">
+                                Use Template
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="section-card">
+            <div class="section-content" style="text-align: center; padding: 40px;">
+                <p style="color: #6c757d; font-size: 16px; margin-bottom: 20px;">No templates created yet.</p>
+                <a href="{% url 'function-template-create' %}" class="btn btn-primary">
+                    <span>➕</span> Create Your First Template
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

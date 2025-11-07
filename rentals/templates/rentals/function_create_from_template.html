@@ -1,0 +1,87 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Create Function from Template - {{ template.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'function-template-detail' template.id %}" class="back-link">
+        ← Back to Template
+    </a>
+    
+    <div class="page-header">
+        <h1 class="page-title">
+            <span>🚀</span> Create Function from Template
+        </h1>
+        <p style="color: #6c757d; margin-top: 10px;">Using template: <strong>{{ template.name }}</strong></p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-content">
+            <div style="background: #e3f2fd; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                <strong style="color: #1976d2;">Template Items:</strong>
+                <ul style="margin: 10px 0 0 0; padding-left: 20px; color: #1976d2;">
+                    {% for item in template.template_items.all %}
+                        <li>{{ item.item.name|default:item.asset.name }} (x{{ item.quantity }})</li>
+                    {% empty %}
+                        <li>No items in template</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="name">Function Name <span style="color: #dc3545;">*</span></label>
+                        <input type="text" name="name" id="name" required class="form-control" placeholder="e.g., Smith Family Service">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date">Date <span style="color: #dc3545;">*</span></label>
+                        <input type="date" name="date" id="date" required class="form-control" value="{{ template.default_time|date:'Y-m-d' }}">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="time">Time <span style="color: #dc3545;">*</span></label>
+                        <input type="time" name="time" id="time" required class="form-control" value="{{ template.default_time|time:'H:i' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" name="location" id="location" class="form-control" value="{{ template.default_location }}" placeholder="Function location">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="client_name">Client Name <span style="color: #dc3545;">*</span></label>
+                        <input type="text" name="client_name" id="client_name" required class="form-control" placeholder="Client name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="client_contact">Client Contact</label>
+                        <input type="text" name="client_contact" id="client_contact" class="form-control" placeholder="Phone, email, etc.">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea name="notes" id="notes" class="form-control" rows="3" placeholder="Additional notes...">{{ template.default_notes }}</textarea>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+                    <a href="{% url 'function-template-detail' template.id %}" class="btn" style="background: #6c757d; color: white;">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <span>🚀</span> Create Function
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

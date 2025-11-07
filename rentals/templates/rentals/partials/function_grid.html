@@ -1,0 +1,52 @@
+{% if functions %}
+    {% for function in functions %}
+        <div class="function-card">
+            <div class="function-header">
+                <h2 class="function-name">{{ function.name }}</h2>
+            </div>
+            <div class="function-content">
+                <div class="function-info">
+                    <div class="info-row">
+                        <span class="info-label">Date:</span>
+                        <span class="info-value">{{ function.date|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Time:</span>
+                        <span class="info-value">{{ function.time|time:"g:i A" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Location:</span>
+                        <span class="info-value">{{ function.location }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Client:</span>
+                        <span class="info-value">{{ function.client_name }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="function-footer">
+                <span class="status-badge status-{{ function.status|lower }}">
+                    {{ function.status }}
+                </span>
+                <div style="display: flex; gap: 10px;">
+                    {% if for_booking %}
+                        <a href="{% url 'create-booking' %}?function_id={{ function.id }}" 
+                           class="btn btn-primary"
+                           style="background-color: #28a745;">
+                            Create Booking
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'function-detail' function.id %}" class="btn btn-primary">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📅</div>
+        <h3>No Functions Found</h3>
+        <p>Start by creating your first function!</p>
+    </div>
+{% endif %}

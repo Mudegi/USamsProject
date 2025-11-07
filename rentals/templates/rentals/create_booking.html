@@ -1,0 +1,203 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Create Booking{% endblock %}
+
+{% block content %}
+<h1>Create New Booking</h1>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 20px;">
+        <label for="{{ form.booking_type.id_for_label }}">Booking Type *</label>
+        {{ form.booking_type }}
+        {% if form.booking_type.errors %}
+            <div style="color: red;">{{ form.booking_type.errors }}</div>
+        {% endif %}
+        <div id="booking_type_info" style="display: none; margin-top: 5px; color: #666; font-size: 12px;"></div>
+    </div>
+    
+    <div id="customer_field" style="margin-bottom: 20px; display: none;">
+        <label for="{{ form.customer.id_for_label }}">Customer *</label>
+        {{ form.customer }}
+        {% if form.customer.errors %}
+            <div style="color: red;">{{ form.customer.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div id="function_field" style="margin-bottom: 20px; display: none;">
+        <label for="{{ form.function.id_for_label }}">Function *</label>
+        {% if selected_function %}
+            <div style="padding: 10px; background-color: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 5px; margin-bottom: 10px;">
+                <strong>Selected Function:</strong> {{ selected_function.name }} ({{ selected_function.date|date:"M d, Y" }})
+                <input type="hidden" name="function" value="{{ selected_function.id }}" id="id_function">
+            </div>
+            <a href="{% url 'function-list' %}?for_booking=1" style="color: #007bff; text-decoration: none; font-size: 14px;">
+                Change Function
+            </a>
+        {% else %}
+            <div style="padding: 15px; background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 5px; margin-bottom: 10px;">
+                <p style="margin: 0 0 10px 0;">Please select a function to continue with booking creation.</p>
+                <a href="{% url 'function-list' %}?for_booking=1" 
+                   style="display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;">
+                    Select or Create Function
+                </a>
+            </div>
+            <input type="hidden" name="function" value="" id="id_function">
+        {% endif %}
+        {% if form.function.errors %}
+            <div style="color: red;">{{ form.function.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="{{ form.scheduled_pickup_date.id_for_label }}">Scheduled Pickup Date *</label>
+        {{ form.scheduled_pickup_date }}
+        {% if form.scheduled_pickup_date.errors %}
+            <div style="color: red;">{{ form.scheduled_pickup_date.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="{{ form.scheduled_return_date.id_for_label }}">Scheduled Return Date *</label>
+        {{ form.scheduled_return_date }}
+        {% if form.scheduled_return_date.errors %}
+            <div style="color: red;">{{ form.scheduled_return_date.errors }}</div>
+        {% endif %}
+    </div>
+    
+    <div id="deposit_fields" style="margin-bottom: 20px; display: none;">
+        <div style="margin-bottom: 20px;">
+            <label for="{{ form.deposit_amount.id_for_label }}">Deposit Amount</label>
+            {{ form.deposit_amount }}
+            {% if form.deposit_amount.errors %}
+                <div style="color: red;">{{ form.deposit_amount.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label>
+                {{ form.deposit_paid }} Deposit Paid
+            </label>
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="{{ form.notes.id_for_label }}">Internal Notes</label>
+        {{ form.notes }}
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="{{ form.customer_notes.id_for_label }}">Customer Notes</label>
+        {{ form.customer_notes }}
+    </div>
+    
+    <button type="submit" id="submit_btn" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; border-radius: 5px;">
+        Create Booking
+    </button>
+    <a href="{% url 'booking-list' %}" style="padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">
+        Cancel
+    </a>
+</form>
+
+<script>
+// Make function globally available
+window.toggleBookingFields = function() {
+    console.log('toggleBookingFields called');
+    
+    // Try both possible IDs (form widget specifies 'booking_type', but Django might use 'id_booking_type')
+    const bookingTypeSelect = document.getElementById('booking_type') || document.getElementById('id_booking_type');
+    if (!bookingTypeSelect) {
+        console.error('Could not find booking_type select element');
+        return;
+    }
+    
+    const bookingType = bookingTypeSelect.value;
+    console.log('Booking type selected:', bookingType);
+    
+    const customerField = document.getElementById('customer_field');
+    const functionField = document.getElementById('function_field');
+    const submitBtn = document.getElementById('submit_btn');
+    
+    if (!customerField || !functionField || !submitBtn) {
+        console.error('Could not find required fields', {customerField, functionField, submitBtn});
+        return;
+    }
+    
+    const depositFields = document.getElementById('deposit_fields');
+    
+    if (bookingType === 'customer') {
+        customerField.style.display = 'block';
+        functionField.style.display = 'none';
+        if (depositFields) depositFields.style.display = 'none'; // Hide deposit fields - they'll be set after items are added
+        const customerSelect = document.getElementById('id_customer');
+        if (customerSelect) {
+            customerSelect.required = true;
+        }
+        const functionInput = document.getElementById('id_function');
+        if (functionInput) {
+            functionInput.required = false;
+        }
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Booking';
+    } else if (bookingType === 'function') {
+        customerField.style.display = 'none';
+        functionField.style.display = 'block';
+        if (depositFields) depositFields.style.display = 'none'; // Hide deposit fields - they'll be set after items are added
+        const customerSelect = document.getElementById('id_customer');
+        if (customerSelect) {
+            customerSelect.required = false;
+            // Hide the customer field container
+            const customerFieldContainer = customerSelect.closest('div');
+            if (customerFieldContainer && customerFieldContainer.id === 'customer_field') {
+                customerFieldContainer.style.display = 'none';
+            }
+        }
+        // Check if function is selected
+        const functionInput = document.getElementById('id_function');
+        if (functionInput && functionInput.value) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create Booking';
+        } else {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Please Select Function First';
+        }
+    } else {
+        customerField.style.display = 'none';
+        functionField.style.display = 'none';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Booking';
+    }
+};
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOMContentLoaded - initializing booking form');
+    
+    // Wait a bit to ensure form is fully rendered
+    setTimeout(function() {
+        // Call initial toggle
+        window.toggleBookingFields();
+        
+        // Add event listener to booking type select
+        const bookingTypeSelect = document.getElementById('booking_type') || document.getElementById('id_booking_type');
+        if (bookingTypeSelect) {
+            console.log('Found booking type select:', bookingTypeSelect.id);
+            bookingTypeSelect.addEventListener('change', window.toggleBookingFields);
+            // Also trigger on initial load if value is already set
+            if (bookingTypeSelect.value) {
+                window.toggleBookingFields();
+            }
+        } else {
+            console.error('Could not find booking type select element');
+        }
+        
+        // Also check when function input changes (in case it's pre-populated)
+        const functionInput = document.getElementById('id_function');
+        if (functionInput) {
+            functionInput.addEventListener('change', window.toggleBookingFields);
+        }
+    }, 100);
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,57 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Remove Item/Asset from Function{% endblock %}
+
+{% block content %}
+<h1>Remove Item/Asset from Function</h1>
+
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 16px; margin-bottom: 20px; border-radius: 4px;">
+            <p style="margin: 0; color: #856404; font-weight: 500;">
+                Are you sure you want to remove this item/asset from the function?
+            </p>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Function</div>
+            <div style="font-size: 18px; font-weight: 500; color: #2c3e50;">{{ function.name }}</div>
+            <div style="font-size: 14px; color: #6c757d; margin-top: 4px;">
+                {{ function.date|date:"F d, Y" }} at {{ function.time|time:"g:i A" }}
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Item/Asset</div>
+            <div style="font-size: 18px; font-weight: 500; color: #2c3e50;">
+                {{ assignment.get_item_name }}{% if assignment.item_type == 'item' %} (x{{ assignment.quantity }}){% endif %}
+            </div>
+            <div style="font-size: 14px; color: #6c757d; margin-top: 4px;">
+                Type: {{ assignment.get_item_type_display }}
+            </div>
+        </div>
+        
+        {% if assignment.notes %}
+        <div style="margin-bottom: 20px;">
+            <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Notes</div>
+            <div style="font-size: 14px; color: #2c3e50; padding: 12px; background: #f8f9fa; border-radius: 6px;">
+                {{ assignment.notes }}
+            </div>
+        </div>
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 12px; margin-top: 30px;">
+                <button type="submit" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; border: none; border-radius: 6px; font-weight: 500; font-size: 16px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                    <i class="fas fa-trash"></i> Remove from Function
+                </button>
+                <a href="{% url 'function-detail' function.id %}" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 16px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

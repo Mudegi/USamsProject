@@ -1,0 +1,14 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Confirm Delete{% endblock %}
+{% block content %}
+<div style="max-width: 600px; margin: auto; background: #fff; padding: 20px;">
+    <h1>Confirm Deletion</h1>
+    <p>Are you sure you want to delete the item: <strong>{{ item.name }}</strong>?</p>
+    <p style="color: red;">This action cannot be undone and will affect all related transactions.</p>
+    <form method="POST">
+        {% csrf_token %}
+        <a href="{% url 'item-list' %}">Cancel</a>
+        <button type="submit" style="background-color: #dc3545; color: white;">Yes, Delete</button>
+    </form>
+</div>
+{% endblock %}

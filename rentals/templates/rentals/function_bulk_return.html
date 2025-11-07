@@ -1,0 +1,77 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Bulk Return Items/Assets from Function{% endblock %}
+
+{% block content %}
+<h1>Return All Items/Assets from Function</h1>
+
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <div style="background: #d4edda; border-left: 4px solid #28a745; padding: 16px; margin-bottom: 20px; border-radius: 4px;">
+            <p style="margin: 0; color: #155724; font-weight: 500;">
+                Return all items and assets from this function.
+            </p>
+            <p style="margin: 8px 0 0 0; color: #155724; font-size: 14px;">
+                Stock will be restored for inventory items, and assets will be marked as available.
+            </p>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <div style="font-size: 14px; color: #6c757d; margin-bottom: 4px;">Function</div>
+            <div style="font-size: 18px; font-weight: 500; color: #2c3e50;">{{ function.name }}</div>
+            <div style="font-size: 14px; color: #6c757d; margin-top: 4px;">
+                {{ function.date|date:"F d, Y" }} at {{ function.time|time:"g:i A" }}
+            </div>
+        </div>
+        
+        {% if assignments %}
+        <div style="margin-bottom: 20px;">
+            <div style="font-size: 14px; color: #6c757d; margin-bottom: 12px; font-weight: 500;">Items/Assets to Return:</div>
+            <div style="max-height: 300px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px;">
+                {% for assignment in assignments %}
+                <div style="padding: 12px; background: #f8f9fa; border-radius: 4px; margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 500; color: #2c3e50;">
+                                {{ assignment.get_item_name }}{% if assignment.item_type == 'item' %} (x{{ assignment.quantity }}){% endif %}
+                            </div>
+                            <div style="font-size: 12px; color: #6c757d; margin-top: 4px;">
+                                {{ assignment.get_item_type_display }} | Status: {{ assignment.get_status_display }}
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            {% if assignment.item_type == 'item' %}
+                                <div style="font-size: 12px; color: #6c757d;">Stock: {{ assignment.item.current_stock }}</div>
+                                <div style="font-size: 12px; color: #28a745;">→ {{ assignment.item.current_stock|add:assignment.quantity }}</div>
+                            {% else %}
+                                <div style="font-size: 12px; color: #6c757d;">Current: {{ assignment.asset.status }}</div>
+                                <div style="font-size: 12px; color: #28a745;">→ Available</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 12px; margin-top: 30px;">
+                <button type="submit" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; border: none; border-radius: 6px; font-weight: 500; font-size: 16px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                    <i class="fas fa-undo"></i> Return All ({{ assignments|length }})
+                </button>
+                <a href="{% url 'function-detail' function.id %}" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 16px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                    Cancel
+                </a>
+            </div>
+        </form>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: #6c757d;">
+            <p style="font-size: 18px;">No items/assets to return.</p>
+            <a href="{% url 'function-detail' function.id %}" style="color: #667eea; text-decoration: none; font-weight: 500;">Back to Function →</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

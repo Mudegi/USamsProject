@@ -1,0 +1,65 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Convert Booking to Rental Order{% endblock %}
+
+{% block content %}
+<h1>Convert Booking to Rental Order</h1>
+
+<div style="padding: 20px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 5px; margin-bottom: 20px;">
+    <strong>Warning:</strong> This will convert the booking to a rental order. This action cannot be undone.
+</div>
+
+<h3>Booking Details</h3>
+<p><strong>Booking Number:</strong> {{ booking.booking_number }}</p>
+<p><strong>Customer/Function:</strong> 
+    {% if booking.booking_type == 'customer' %}
+        {{ booking.customer.name }}
+    {% else %}
+        {{ booking.function.name }}
+    {% endif %}
+</p>
+<p><strong>Pickup Date:</strong> {{ booking.scheduled_pickup_date }}</p>
+<p><strong>Return Date:</strong> {{ booking.scheduled_return_date }}</p>
+
+<h3>Items to Convert</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Item/Asset</th>
+            <th>Quantity</th>
+            <th>Daily Rate</th>
+            <th>Days</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in line_items %}
+        <tr>
+            <td>{{ item.get_item_type_display }}</td>
+            <td>{{ item.get_item_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ item.daily_rate_at_booking|floatformat:2 }}</td>
+            <td>{{ item.estimated_rental_days }}</td>
+            <td>${{ item.estimated_line_total|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Financial Summary</h3>
+<p><strong>Estimated Total:</strong> ${{ estimated_total|floatformat:2 }}</p>
+<p><strong>Deposit Amount:</strong> ${{ booking.deposit_amount|floatformat:2 }}</p>
+<p><strong>Balance Due:</strong> ${{ balance_due|floatformat:2 }}</p>
+<p><em>Note: The deposit will be applied as the initial payment to the rental order.</em></p>
+
+<form method="post" style="margin-top: 30px;">
+    {% csrf_token %}
+    <button type="submit" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; border-radius: 5px;">
+        Confirm Conversion
+    </button>
+    <a href="{% url 'booking-detail' booking.id %}" style="padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">
+        Cancel
+    </a>
+</form>
+{% endblock %}
+

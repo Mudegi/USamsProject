@@ -1,0 +1,467 @@
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - {{ company.name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f7fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .main-content {
+            padding: 2rem 0;
+        }
+        
+        .cart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .cart-header h1 {
+            color: #667eea;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .empty-cart i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-info h3 {
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .item-info p {
+            color: #666;
+            font-size: 0.9rem;
+            margin: 0.25rem 0;
+        }
+        
+        .item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 2rem;
+        }
+        
+        .item-quantity input {
+            width: 60px;
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .item-price {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 120px;
+            text-align: right;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: 1rem;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .cart-summary {
+            background: #667eea;
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem 0;
+            font-size: 1.1rem;
+        }
+        
+        .summary-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .btn-checkout {
+            background: white;
+            color: #667eea;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: transform 0.2s;
+        }
+        
+        .btn-checkout:hover {
+            transform: translateY(-2px);
+        }
+        
+        .availability-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+        
+        .availability-badge.available {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .availability-badge.low-stock {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .availability-badge.out-of-stock {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div>
+                    <a href="{% url 'public-catalog' company_slug=company.public_slug %}" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Back to Catalog
+                    </a>
+                </div>
+                <div>
+                    <h1>{{ company.name }}</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="cart-container">
+                <div class="cart-header">
+                    <h1><i class="fas fa-shopping-cart"></i> Your Cart</h1>
+                    {% if cart_items or cart_assets %}
+                    <button onclick="clearCart()" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Clear Cart
+                    </button>
+                    {% endif %}
+                </div>
+                
+                {% if cart_items or cart_assets %}
+                <div class="date-filter" style="background: #f8f9fa; padding: 1.5rem; border-radius: 6px; margin-bottom: 2rem;">
+                    <form method="get">
+                        <div style="display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 200px;">
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Pickup Date</label>
+                                <input type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            </div>
+                            <div style="flex: 1; min-width: 200px;">
+                                <label style="display: block; margin-bottom: 5px; font-weight: 500;">Return Date</label>
+                                <input type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                            </div>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-calendar"></i> Update Dates
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                {% for cart_item in cart_items %}
+                <div class="cart-item">
+                    <div class="item-info">
+                        <h3>{{ cart_item.item.name }}</h3>
+                        <p>Category: {{ cart_item.item.category }}</p>
+                        <p>{% get_currency_symbol company %}{{ cart_item.item.daily_rental_rate|floatformat:2 }}/day</p>
+                        <span class="availability-badge {{ cart_item.availability.status }}">
+                            {% if cart_item.availability.status == 'available' %}
+                                {{ cart_item.availability.available }} Available
+                            {% elif cart_item.availability.status == 'low_stock' %}
+                                Low Stock ({{ cart_item.availability.available }})
+                            {% else %}
+                                Out of Stock
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="item-quantity">
+                        <label>Qty:</label>
+                        <input type="number" 
+                               id="qty-{{ cart_item.item.id }}" 
+                               value="{{ cart_item.quantity }}" 
+                               min="1" 
+                               max="{{ cart_item.availability.available }}"
+                               onchange="updateQuantity({{ cart_item.item.id }}, this.value)">
+                    </div>
+                    <div class="item-price">
+                        {% get_currency_symbol company %}{{ cart_item.item.daily_rental_rate|floatformat:2 }} × {{ cart_item.quantity }} × {{ rental_days }} days
+                        <br>
+                        <strong>{% get_currency_symbol company %}{{ cart_item.line_total|floatformat:2 }}</strong>
+                    </div>
+                    <div class="item-actions">
+                        <button onclick="removeFromCart('item', {{ cart_item.item.id }})" class="btn btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                {% for cart_asset in cart_assets %}
+                <div class="cart-item">
+                    <div class="item-info">
+                        <h3>{{ cart_asset.asset.name }}</h3>
+                        <p>Type: {{ cart_asset.asset.asset_type }}</p>
+                        <p>{% get_currency_symbol company %}{{ cart_asset.asset.daily_rental_rate|floatformat:2 }}/day</p>
+                        <span class="availability-badge {% if cart_asset.availability.available %}available{% else %}out-of-stock{% endif %}">
+                            {% if cart_asset.availability.available %}
+                                Available
+                            {% else %}
+                                Unavailable
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="item-quantity">
+                        <span>1</span>
+                    </div>
+                    <div class="item-price">
+                        {% get_currency_symbol company %}{{ cart_asset.asset.daily_rental_rate|floatformat:2 }} × {{ rental_days }} days
+                        <br>
+                        <strong>{% get_currency_symbol company %}{{ cart_asset.line_total|floatformat:2 }}</strong>
+                    </div>
+                    <div class="item-actions">
+                        <button onclick="removeFromCart('asset', {{ cart_asset.asset.id }})" class="btn btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Rental Days:</span>
+                        <span>{{ rental_days }}</span>
+                    </div>
+                    <div class="summary-total">
+                        <div class="summary-row">
+                            <span>Total:</span>
+                            <span>{% get_currency_symbol company %}{{ total_cost|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'public-booking' company_slug=company.public_slug %}?from_cart=1&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}" class="btn-checkout">
+                        <i class="fas fa-calendar-check"></i> Proceed to Booking
+                    </a>
+                </div>
+                {% else %}
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Your cart is empty</h3>
+                    <p>Start adding items to your cart to continue.</p>
+                    <a href="{% url 'public-catalog' company_slug=company.public_slug %}" class="btn btn-primary" style="margin-top: 1rem; display: inline-block;">
+                        <i class="fas fa-arrow-left"></i> Browse Catalog
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        function updateQuantity(itemId, quantity) {
+            const formData = new FormData();
+            formData.append('item_id', itemId);
+            formData.append('quantity', quantity);
+            
+            fetch('{% url "public-cart-update" company_slug=company.public_slug %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Failed to update quantity');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating quantity:', error);
+                alert('An error occurred. Please try again.');
+            });
+        }
+        
+        function removeFromCart(type, id) {
+            if (!confirm('Remove this item from cart?')) return;
+            
+            const formData = new FormData();
+            if (type === 'item') {
+                formData.append('item_id', id);
+            } else {
+                formData.append('asset_id', id);
+            }
+            
+            fetch('{% url "public-cart-remove" company_slug=company.public_slug %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Failed to remove item');
+                }
+            })
+            .catch(error => {
+                console.error('Error removing item:', error);
+                alert('An error occurred. Please try again.');
+            });
+        }
+        
+        function clearCart() {
+            if (!confirm('Clear all items from cart?')) return;
+            
+            fetch('{% url "public-cart-clear" company_slug=company.public_slug %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Failed to clear cart');
+                }
+            })
+            .catch(error => {
+                console.error('Error clearing cart:', error);
+                alert('An error occurred. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>
+

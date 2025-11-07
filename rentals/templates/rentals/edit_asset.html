@@ -1,0 +1,83 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Edit Asset{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .container { max-width: 600px; margin: auto; background: #fff; padding: 20px; box-shadow: 0 2px 3px rgba(0,0,0,0.1); }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="text"], input[type="number"], textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+    input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
+    textarea { min-height: 80px; resize: vertical; font-family: inherit; }
+    button { background-color: #4CAF50; color: white; padding: 10px 15px; border: none; cursor: pointer; font-size: 16px; margin-right: 10px; }
+    button:hover { background-color: #45a049; }
+    .btn-secondary { background-color: #6c757d; }
+    .btn-secondary:hover { background-color: #5a6268; }
+    .back-link { display: block; margin-bottom: 20px; color: #4CAF50; text-decoration: none; }
+    small { color: #6c757d; font-size: 12px; display: block; margin-top: 5px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'asset-detail' asset.id %}" class="back-link">&larr; Back to Asset Details</a>
+    <h1>Edit Asset: {{ asset.name }}</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="name">Asset Name</label>
+            <input type="text" id="name" name="name" value="{{ asset.name }}" required>
+        </div>
+        <div class="form-group">
+            <label for="asset_type">Asset Type</label>
+            <input type="text" id="asset_type" name="asset_type" value="{{ asset.asset_type }}" required>
+        </div>
+        <div class="form-group">
+            <label for="serial_number">Serial Number</label>
+            <input type="text" id="serial_number" name="serial_number" value="{{ asset.serial_number }}" required>
+        </div>
+        <div class="form-group">
+            <label for="cost_price">Cost Price ($)</label>
+            <input type="number" id="cost_price" name="cost_price" step="0.01" min="0" value="{{ asset.cost_price|floatformat:2 }}" required>
+            <small>The original purchase cost of this asset</small>
+        </div>
+        <div class="form-group">
+            <label for="daily_rental_rate">Daily Rental Rate ($)</label>
+            <input type="number" id="daily_rental_rate" name="daily_rental_rate" step="0.01" min="0" value="{{ asset.daily_rental_rate|floatformat:2 }}" required>
+            <small>The daily rate charged when this asset is rented to customers</small>
+        </div>
+        <div class="form-group">
+            <label for="replacement_cost">Replacement Cost ($)</label>
+            <input type="number" id="replacement_cost" name="replacement_cost" step="0.01" min="0" value="{{ asset.replacement_cost|floatformat:2 }}" required>
+            <small>The cost to replace this asset if lost or damaged</small>
+        </div>
+        <div class="form-group">
+            <label for="condition_notes">Condition Notes</label>
+            <textarea id="condition_notes" name="condition_notes" placeholder="Optional notes about the asset's condition...">{{ asset.condition_notes|default:"" }}</textarea>
+            <small>Any notes about the current condition of the asset</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="image">Asset Image</label>
+            {% if asset.image %}
+                <div style="margin-bottom: 10px;">
+                    <img src="{{ asset.image.url }}" alt="{{ asset.name }}" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+                    <p style="font-size: 12px; color: #666; margin-top: 5px;">Current image</p>
+                </div>
+            {% endif %}
+            <input type="file" id="image" name="image" accept="image/*">
+            <small>Upload a new image to replace the current one. Leave empty to keep current image.</small>
+            <div id="imagePreview" style="margin-top: 10px; display: none;">
+                <img id="previewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border: 1px solid #ddd; border-radius: 4px; padding: 5px;">
+            </div>
+        </div>
+
+        <button type="submit">Save Changes</button>
+        <a href="{% url 'asset-detail' asset.id %}" class="btn-secondary" style="padding: 10px 15px; text-decoration: none; display: inline-block;">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+

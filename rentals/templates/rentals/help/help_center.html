@@ -1,0 +1,232 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Help Center - USAMS{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .help-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .help-header {
+        text-align: center;
+        margin-bottom: 40px;
+        background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+        color: white;
+        padding: 60px 20px;
+        border-radius: 10px;
+    }
+    .help-header h1 {
+        margin-bottom: 20px;
+    }
+    .search-box {
+        max-width: 600px;
+        margin: 0 auto;
+        position: relative;
+    }
+    .search-input {
+        width: 100%;
+        padding: 15px 20px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    .search-button {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #4a5568;
+        cursor: pointer;
+    }
+
+    /* Categories Grid */
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 60px;
+    }
+    .category-card {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    .category-card:hover {
+        transform: translateY(-5px);
+    }
+    .category-icon {
+        width: 50px;
+        height: 50px;
+        background: #ebf4ff;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+    .category-icon i {
+        font-size: 24px;
+        color: #4299e1;
+    }
+    .category-card h3 {
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    .category-card p {
+        color: #718096;
+        margin-bottom: 20px;
+    }
+    .category-card a {
+        color: #4299e1;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    /* Featured Articles */
+    .featured-articles {
+        margin-bottom: 60px;
+    }
+    .section-header {
+        margin-bottom: 30px;
+    }
+    .section-header h2 {
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    .section-header p {
+        color: #718096;
+    }
+    .articles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+    }
+    .article-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .article-card h3 {
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    .article-card p {
+        color: #718096;
+        margin-bottom: 15px;
+    }
+    .article-card a {
+        color: #4299e1;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    /* Popular FAQs */
+    .faq-list {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .faq-item {
+        padding: 20px;
+        border-bottom: 1px solid #edf2f7;
+    }
+    .faq-item:last-child {
+        border-bottom: none;
+    }
+    .faq-question {
+        color: #2d3748;
+        font-weight: 500;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+    .faq-answer {
+        color: #718096;
+        display: none;
+    }
+    .faq-item.active .faq-answer {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="help-container">
+    <!-- Help Header with Search -->
+    <div class="help-header">
+        <h1>How can we help you?</h1>
+        <form action="{% url 'help-search' %}" method="GET" class="search-box">
+            <input type="text" name="q" class="search-input" placeholder="Search for help articles..." required>
+            <button type="submit" class="search-button">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Categories Grid -->
+    <div class="categories-grid">
+        {% for category in categories %}
+        <div class="category-card">
+            <div class="category-icon">
+                <i class="fas {{ category.icon }}"></i>
+            </div>
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description }}</p>
+            <a href="{% url 'help-category' category.slug %}">View Articles →</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Featured Articles -->
+    <div class="featured-articles">
+        <div class="section-header">
+            <h2>Featured Articles</h2>
+            <p>Popular guides and tutorials to help you get started</p>
+        </div>
+        <div class="articles-grid">
+            {% for article in featured_articles %}
+            <div class="article-card">
+                <h3>{{ article.title }}</h3>
+                <p>{{ article.content|truncatewords:20 }}</p>
+                <a href="{{ article.get_absolute_url }}">Read More →</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Popular FAQs -->
+    <div class="popular-faqs">
+        <div class="section-header">
+            <h2>Frequently Asked Questions</h2>
+            <p>Quick answers to common questions</p>
+        </div>
+        <div class="faq-list">
+            {% for faq in popular_faqs %}
+            <div class="faq-item">
+                <div class="faq-question">{{ faq.question }}</div>
+                <div class="faq-answer">{{ faq.answer }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Toggle FAQ answers
+    document.querySelectorAll('.faq-question').forEach(question => {
+        question.addEventListener('click', () => {
+            const item = question.parentElement;
+            item.classList.toggle('active');
+        });
+    });
+</script>
+{% endblock %}

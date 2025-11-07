@@ -1,0 +1,18 @@
+{% extends 'rentals/email/base_email.html' %}
+
+{% block content %}
+<h2 style="color: #dc3545; margin-top: 0;">⚠️ Overdue Rental</h2>
+
+<p>{{ notification.message|safe }}</p>
+
+<div class="urgent">
+    <p style="margin: 0;"><strong>Action Required:</strong> Please return the rental items as soon as possible to avoid additional late fees.</p>
+</div>
+
+{% if notification.action_url %}
+<div style="text-align: center;">
+    <a href="{{ site_url }}{{ notification.action_url }}" class="button">View Rental Details</a>
+</div>
+{% endif %}
+{% endblock %}
+

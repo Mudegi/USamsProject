@@ -1,0 +1,673 @@
+{% extends 'rentals/base.html' %}
+{% load static %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .search-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .search-header {
+        background: #fff;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .search-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .search-input-wrapper {
+        flex: 1;
+        position: relative;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 12px 45px 12px 15px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    .search-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+    }
+    
+    .search-filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-select {
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #fff;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    
+    .search-stats {
+        color: #666;
+        font-size: 14px;
+        margin-top: 15px;
+    }
+    
+    .results-section {
+        margin-bottom: 30px;
+    }
+    
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #eee;
+    }
+    
+    .results-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .results-count {
+        background: #667eea;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 15px;
+    }
+    
+    .result-card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .result-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .result-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    
+    .result-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 18px;
+    }
+    
+    .result-icon.items { background: #e3f2fd; color: #1976d2; }
+    .result-icon.customers { background: #e8f5e9; color: #388e3c; }
+    .result-icon.orders { background: #fff3e0; color: #f57c00; }
+    .result-icon.bookings { background: #f3e5f5; color: #7b1fa2; }
+    .result-icon.assets { background: #e0f2f1; color: #00796b; }
+    .result-icon.functions { background: #fce4ec; color: #c2185b; }
+    
+    .result-title {
+        font-weight: 600;
+        font-size: 16px;
+        color: #333;
+        margin: 0;
+    }
+    
+    .result-subtitle {
+        color: #666;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+    
+    .result-meta {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+        font-size: 12px;
+        color: #999;
+    }
+    
+    .saved-filters {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .saved-filters-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .saved-filters-list {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .saved-filter-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 15px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 20px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .saved-filter-badge:hover {
+        background: #e9ecef;
+        border-color: #adb5bd;
+    }
+    
+    .saved-filter-badge.default {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .save-filter-btn {
+        padding: 8px 15px;
+        background: #28a745;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+    }
+    
+    .save-filter-btn:hover {
+        background: #218838;
+    }
+    
+    .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+    
+    .no-results-icon {
+        font-size: 64px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <div class="search-header">
+        <h1 style="margin-top: 0;">Global Search</h1>
+        
+        <form method="get" action="{% url 'global-search' %}" class="search-form">
+            <div class="search-input-wrapper">
+                <input type="text" 
+                       name="q" 
+                       value="{{ results.query }}" 
+                       placeholder="Search across items, customers, orders, bookings, assets..." 
+                       class="search-input"
+                       autofocus>
+                <i class="fas fa-search search-icon"></i>
+            </div>
+            <select name="type" class="filter-select">
+                <option value="all" {% if results.entity_type == 'all' %}selected{% endif %}>All</option>
+                <option value="items" {% if results.entity_type == 'items' %}selected{% endif %}>Items</option>
+                <option value="customers" {% if results.entity_type == 'customers' %}selected{% endif %}>Customers</option>
+                <option value="orders" {% if results.entity_type == 'orders' %}selected{% endif %}>Orders</option>
+                <option value="bookings" {% if results.entity_type == 'bookings' %}selected{% endif %}>Bookings</option>
+                <option value="assets" {% if results.entity_type == 'assets' %}selected{% endif %}>Assets</option>
+                <option value="functions" {% if results.entity_type == 'functions' %}selected{% endif %}>Functions</option>
+                <option value="expenses" {% if results.entity_type == 'expenses' %}selected{% endif %}>Expenses</option>
+                <option value="income" {% if results.entity_type == 'income' %}selected{% endif %}>Income</option>
+                <option value="payroll" {% if results.entity_type == 'payroll' %}selected{% endif %}>Payroll</option>
+                <option value="employees" {% if results.entity_type == 'employees' %}selected{% endif %}>Employees</option>
+            </select>
+            <button type="submit" class="btn-primary" style="padding: 12px 24px;">Search</button>
+        </form>
+        
+        {% if results.query %}
+        <div class="search-stats">
+            Found <strong>{{ results.total_count }}</strong> result{{ results.total_count|pluralize }} for "<strong>{{ results.query }}</strong>"
+            {% if results.entity_type != 'all' %}
+                in <strong>{{ results.entity_type|title }}</strong>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if saved_filters %}
+    <div class="saved-filters">
+        <div class="saved-filters-header">
+            <h3 style="margin: 0;">Saved Filters</h3>
+        </div>
+        <div class="saved-filters-list">
+            {% for filter in saved_filters %}
+            <a href="{% url 'apply-filter' filter.id %}" class="saved-filter-badge {% if filter.is_default %}default{% endif %}">
+                <i class="fas fa-filter"></i>
+                <span>{{ filter.name }}</span>
+                {% if filter.is_default %}
+                <span style="font-size: 10px; opacity: 0.8;">(Default)</span>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if results.query %}
+        {% if results.total_count > 0 %}
+            {% if results.entity_type == 'all' or results.entity_type == 'items' %}
+                {% if results.items %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-box"></i>
+                            <span>Items</span>
+                            <span class="results-count">{{ results.items|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for item in results.items %}
+                        <a href="/items/{{ item.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon items">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <h3 class="result-title">{{ item.name }}</h3>
+                            </div>
+                            <div class="result-subtitle">{{ item.category }}</div>
+                            <div class="result-meta">Stock: {{ item.current_stock }}</div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'customers' %}
+                {% if results.customers %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-user"></i>
+                            <span>Customers</span>
+                            <span class="results-count">{{ results.customers|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for customer in results.customers %}
+                        <a href="/customers/{{ customer.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon customers">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <h3 class="result-title">{{ customer.name }}</h3>
+                            </div>
+                            {% if customer.contact_info %}
+                            <div class="result-subtitle">{{ customer.contact_info|truncatewords:10 }}</div>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'orders' %}
+                {% if results.orders %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Rental Orders</span>
+                            <span class="results-count">{{ results.orders|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for order in results.orders %}
+                        <a href="/rental-orders/{{ order.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon orders">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <h3 class="result-title">Order #{{ order.order_number }}</h3>
+                            </div>
+                            <div class="result-subtitle">{{ order.customer_name }}</div>
+                            <div class="result-meta">Checkout: {{ order.checkout_date }}</div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'bookings' %}
+                {% if results.bookings %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Bookings</span>
+                            <span class="results-count">{{ results.bookings|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for booking in results.bookings %}
+                        <a href="/bookings/{{ booking.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon bookings">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <h3 class="result-title">Booking {{ booking.booking_number }}</h3>
+                            </div>
+                            <div class="result-subtitle">{{ booking.customer_name|default:booking.function_name }}</div>
+                            <div class="result-meta">Status: {{ booking.status|title }}</div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'assets' %}
+                {% if results.assets %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-tools"></i>
+                            <span>Assets</span>
+                            <span class="results-count">{{ results.assets|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for asset in results.assets %}
+                        <a href="/assets/{{ asset.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon assets">
+                                    <i class="fas fa-tools"></i>
+                                </div>
+                                <h3 class="result-title">{{ asset.name }}</h3>
+                            </div>
+                            {% if asset.serial_number %}
+                            <div class="result-subtitle">SN: {{ asset.serial_number }}</div>
+                            {% endif %}
+                            <div class="result-meta">Status: {{ asset.status|title }}</div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'functions' %}
+                {% if results.functions %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Functions</span>
+                            <span class="results-count">{{ results.functions|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for function in results.functions %}
+                        <a href="/functions/{{ function.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon functions">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <h3 class="result-title">{{ function.name }}</h3>
+                            </div>
+                            {% if function.location %}
+                            <div class="result-subtitle">{{ function.location }}</div>
+                            {% elif function.client_name %}
+                            <div class="result-subtitle">{{ function.client_name }}</div>
+                            {% endif %}
+                            {% if function.date %}
+                            <div class="result-meta">Date: {{ function.date }}</div>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'expenses' %}
+                {% if results.expenses %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Expenses</span>
+                            <span class="results-count">{{ results.expenses|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for expense in results.expenses %}
+                        <a href="/expenses/{{ expense.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon" style="background: #ffebee; color: #c62828;">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <h3 class="result-title">{{ expense.description }}</h3>
+                            </div>
+                            <div class="result-subtitle">${{ expense.amount|floatformat:2 }}</div>
+                            {% if expense.date %}
+                            <div class="result-meta">{{ expense.date }}</div>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'income' %}
+                {% if results.income %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-dollar-sign"></i>
+                            <span>Income</span>
+                            <span class="results-count">{{ results.income|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for income in results.income %}
+                        <a href="/income/{{ income.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon" style="background: #e8f5e9; color: #2e7d32;">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                                <h3 class="result-title">{{ income.description }}</h3>
+                            </div>
+                            <div class="result-subtitle">${{ income.amount|floatformat:2 }}</div>
+                            {% if income.customer_name %}
+                            <div class="result-meta">Customer: {{ income.customer_name }}</div>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'payroll' %}
+                {% if results.payroll %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Payroll</span>
+                            <span class="results-count">{{ results.payroll|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for payment in results.payroll %}
+                        <a href="/payroll/{{ payment.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon" style="background: #e1f5fe; color: #0277bd;">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <h3 class="result-title">{{ payment.employee_name }}</h3>
+                            </div>
+                            <div class="result-subtitle">${{ payment.net_pay|floatformat:2 }}</div>
+                            {% if payment.payment_date %}
+                            <div class="result-meta">{{ payment.payment_date }}</div>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.entity_type == 'all' or results.entity_type == 'employees' %}
+                {% if results.employees %}
+                <div class="results-section">
+                    <div class="results-header">
+                        <div class="results-title">
+                            <i class="fas fa-users"></i>
+                            <span>Employees</span>
+                            <span class="results-count">{{ results.employees|length }}</span>
+                        </div>
+                    </div>
+                    <div class="results-grid">
+                        {% for employee in results.employees %}
+                        <a href="/employees/{{ employee.id }}/" class="result-card">
+                            <div class="result-card-header">
+                                <div class="result-icon" style="background: #f3e5f5; color: #7b1fa2;">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <h3 class="result-title">{{ employee.name }}</h3>
+                            </div>
+                            {% if employee.role %}
+                            <div class="result-subtitle">{{ employee.role }}</div>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+            
+            {% if results.query and results.total_count > 0 %}
+            <div style="margin-top: 30px; text-align: center;">
+                <button onclick="saveCurrentFilter()" class="save-filter-btn">
+                    <i class="fas fa-bookmark"></i> Save This Search
+                </button>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="no-results">
+                <div class="no-results-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h2>No results found</h2>
+                <p>Try adjusting your search terms or filters.</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="no-results">
+            <div class="no-results-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <h2>Start searching</h2>
+            <p>Enter a search term above to find items, customers, orders, and more.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function saveCurrentFilter() {
+    const name = prompt('Enter a name for this saved filter:');
+    if (!name) return;
+    
+    const params = new URLSearchParams(window.location.search);
+    const filterData = {
+        name: name,
+        filter_type: params.get('type') || 'global',
+        search_params: {
+            q: params.get('q') || '',
+            type: params.get('type') || 'all'
+        },
+        is_default: false
+    };
+    
+    fetch('{% url "save-filter" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify(filterData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            toast.success('Filter saved successfully!');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            toast.error(data.error || 'Failed to save filter');
+        }
+    })
+    .catch(error => {
+        toast.error('An error occurred');
+    });
+}
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,43 @@
+{% for order in orders %}
+<tr>
+    <td>
+        <a href="#">{{ order.id }}</a> </td>
+    <td>
+        <a href="{% url 'customer-detail' order.customer.id %}">{{ order.customer.name }}</a>
+    </td>
+    <td>{{ order.checkout_date|date:"Y-m-d" }}</td>
+    <td>{{ order.expected_return_date }}</td>
+    <td>
+        <a href="{% url 'order-invoice' order.id %}">Get Invoice</a>
+        {% if order.actual_return_date %}
+            | {% if order.is_fully_reconciled %}<span style="color:green;">Settled</span>{% else %}<span style="color:orange;">Returned (Pending Fees)</span>{% endif %}
+        {% elif order.is_finalized %}
+            | <a href="{% url 'return-order-items' order.id %}">Return Items</a>
+        {% else %}
+            | <span style="color: #6c757d;">Draft Order</span>
+        {% endif %}
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="5">No rental orders found.</td>
+</tr>
+{% endfor %}
+
+{% if orders.has_other_pages %} {# Only show pagination if there's more than one page #}
+<tr hx-boost="true"><td colspan="5">
+    <div class="pagination" style="margin-top: 20px;">
+        <span class="step-links">
+            {% if orders.has_previous %}
+                <a href="?page=1&sort={{ current_sort }}&q={{ search_query }}">&laquo; first</a>
+                <a href="?page={{ orders.previous_page_number }}&sort={{ current_sort }}&q={{ search_query }}">previous</a>
+            {% endif %}
+            <span class="current">Page {{ orders.number }} of {{ orders.paginator.num_pages }}.</span>
+            {% if orders.has_next %}
+                <a href="?page={{ orders.next_page_number }}&sort={{ current_sort }}&q={{ search_query }}">next</a>
+                <a href="?page={{ orders.paginator.num_pages }}&sort={{ current_sort }}&q={{ search_query }}">last &raquo;</a>
+            {% endif %}
+        </span>
+    </div>
+</td></tr>
+{% endif %}

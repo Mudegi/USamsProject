@@ -1,0 +1,37 @@
+{% for consumable in consumables %}
+<tr>
+    <td data-label="Item Name">{{ consumable.name }}</td>
+    <td data-label="Category">{{ consumable.category }}</td>
+    <td data-label="Unit of Measure">{{ consumable.get_unit_of_measure_display|default:consumable.unit_of_measure|default:"Piece" }}</td>
+    <td data-label="Current Stock">{{ consumable.current_stock }}</td>
+    <td data-label="Actions">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="{% url 'add-stock' consumable.id %}" style="padding: 4px 8px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Add Stock</a>
+            <a href="{% url 'edit-consumable' consumable.id %}" style="padding: 4px 8px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Edit</a>
+            <a href="{% url 'delete-consumable' consumable.id %}" style="padding: 4px 8px; background: #dc3545; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Delete</a>
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="5">No consumable items found.</td>
+</tr>
+{% endfor %}
+
+{% if consumables %} {# Only show pagination if there are items #}
+<tr hx-boost="true"><td colspan="5"> 
+    <div class="pagination" style="margin-top: 20px;">
+        <span class="step-links">
+            {% if consumables.has_previous %}
+                <a href="?page=1&sort={{ current_sort }}&q={{ search_query }}">&laquo; first</a>
+                <a href="?page={{ consumables.previous_page_number }}&sort={{ current_sort }}&q={{ search_query }}">previous</a>
+            {% endif %}
+            <span class="current">Page {{ consumables.number }} of {{ consumables.paginator.num_pages }}.</span>
+            {% if consumables.has_next %}
+                <a href="?page={{ consumables.next_page_number }}&sort={{ current_sort }}&q={{ search_query }}">next</a>
+                <a href="?page={{ consumables.paginator.num_pages }}&sort={{ current_sort }}&q={{ search_query }}">last &raquo;</a>
+            {% endif %}
+        </span>
+    </div>
+</td></tr>
+{% endif %}

@@ -1,0 +1,42 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Delete Expense{% endblock %}
+
+{% block content %}
+<h1>Delete Expense</h1>
+
+<a href="{% url 'expense-detail' expense.id %}" style="display: inline-block; margin-bottom: 20px; color: #dc3545; text-decoration: none;">
+    &larr; Back to Expense Details
+</a>
+
+<div style="max-width: 600px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    <div style="margin-bottom: 30px; padding: 20px; background: #f8d7da; border-left: 4px solid #dc3545; border-radius: 4px;">
+        <div style="font-size: 18px; font-weight: 600; color: #721c24; margin-bottom: 10px;">Warning!</div>
+        <div style="color: #721c24;">Are you sure you want to delete this expense? This action cannot be undone.</div>
+    </div>
+    
+    <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 6px;">
+        <div style="font-size: 14px; color: #6c757d; margin-bottom: 8px;">Category</div>
+        <div style="font-size: 16px; font-weight: 500; color: #2c3e50; margin-bottom: 16px;">{{ expense.get_expense_category_display }}</div>
+        
+        <div style="font-size: 14px; color: #6c757d; margin-bottom: 8px;">Description</div>
+        <div style="font-size: 16px; color: #2c3e50; margin-bottom: 16px;">{{ expense.description|truncatewords:20 }}</div>
+        
+        <div style="font-size: 14px; color: #6c757d; margin-bottom: 8px;">Amount</div>
+        <div style="font-size: 20px; font-weight: bold; color: #dc3545;">${{ expense.amount|floatformat:2 }}</div>
+    </div>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <div style="display: flex; gap: 12px;">
+            <button type="submit" style="padding: 12px 30px; background: #dc3545; color: white; border: none; border-radius: 6px; font-weight: 500; cursor: pointer; font-size: 16px;">
+                Yes, Delete Expense
+            </button>
+            <a href="{% url 'expense-detail' expense.id %}" style="padding: 12px 30px; background: #6c757d; color: white; text-decoration: none; border-radius: 6px; font-weight: 500; display: inline-block;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

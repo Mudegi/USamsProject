@@ -1,0 +1,180 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Edit User - USAMS{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .edit-user-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .edit-user-header {
+        margin-bottom: 30px;
+    }
+    .edit-user-header h1 {
+        color: #2d3748;
+        margin-bottom: 10px;
+    }
+    .edit-user-header p {
+        color: #718096;
+    }
+    .edit-user-form {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        color: #4a5568;
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+    .form-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 5px;
+        color: #2d3748;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: #4299e1;
+    }
+    .form-check {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .form-check input[type="checkbox"] {
+        margin-right: 10px;
+    }
+    .form-section {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    .form-section-title {
+        color: #2d3748;
+        font-size: 1.2em;
+        margin-bottom: 15px;
+    }
+    .btn-container {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 30px;
+    }
+    .btn {
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-size: 1em;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .btn-primary {
+        background: #4299e1;
+        color: white;
+        border: none;
+    }
+    .btn-primary:hover {
+        background: #3182ce;
+    }
+    .btn-secondary {
+        background: #e2e8f0;
+        color: #4a5568;
+        border: none;
+        text-decoration: none;
+    }
+    .btn-secondary:hover {
+        background: #cbd5e0;
+    }
+    .warning-text {
+        color: #c53030;
+        font-size: 0.9em;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-user-container">
+    <div class="edit-user-header">
+        <h1>Edit User</h1>
+        <p>Update user details and permissions</p>
+    </div>
+
+    <form class="edit-user-form" method="POST">
+        {% csrf_token %}
+
+        <!-- User Details Section -->
+        <div class="form-section">
+            <h2 class="form-section-title">User Details</h2>
+            
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input type="text" id="username" class="form-input" value="{{ user_to_edit.username }}" disabled>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="first_name">First Name</label>
+                <input type="text" id="first_name" name="first_name" class="form-input" 
+                       value="{{ user_to_edit.first_name }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="last_name">Last Name</label>
+                <input type="text" id="last_name" name="last_name" class="form-input" 
+                       value="{{ user_to_edit.last_name }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-input" 
+                       value="{{ user_to_edit.email }}">
+            </div>
+        </div>
+
+        <!-- Permissions Section -->
+        <div class="form-section">
+            <h2 class="form-section-title">Permissions</h2>
+
+            <div class="form-check">
+                <input type="checkbox" id="is_active" name="is_active" value="true"
+                       {% if user_to_edit.is_active %}checked{% endif %}>
+                <label for="is_active">Active Account</label>
+            </div>
+
+            <div class="form-check">
+                <input type="checkbox" id="is_staff" name="is_staff" value="true"
+                       {% if user_to_edit.is_staff %}checked{% endif %}>
+                <label for="is_staff">Staff Status</label>
+            </div>
+
+            <div class="form-check">
+                <input type="checkbox" id="is_superuser" name="is_superuser" value="true"
+                       {% if user_to_edit.is_superuser %}checked{% endif %}
+                       {% if user_to_edit.is_superuser and superuser_count <= 1 %}disabled{% endif %}>
+                <label for="is_superuser">Administrator Status</label>
+                {% if user_to_edit.is_superuser and superuser_count <= 1 %}
+                <p class="warning-text">Cannot remove administrator status from the last administrator.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <a href="{% url 'manage-users' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

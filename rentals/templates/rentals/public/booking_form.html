@@ -1,0 +1,1149 @@
+{% load cart_filters %}
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Equipment - {{ company.name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f7fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-container {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .form-section {
+            margin-bottom: 2rem;
+        }
+        
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-group label .required {
+            color: #dc3545;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .items-list {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+        
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 1rem;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-info h4 {
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .item-info p {
+            font-size: 0.9rem;
+            color: #666;
+            margin: 0.25rem 0;
+        }
+        
+        .item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .item-quantity input {
+            width: 80px;
+            text-align: center;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .btn-quantity {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn-quantity:hover {
+            background: #5568d3;
+        }
+        
+        .total-section {
+            background: #667eea;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-top: 2rem;
+        }
+        
+        .total-section h3 {
+            margin-bottom: 1rem;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.5rem 0;
+            font-size: 1.1rem;
+        }
+        
+        .total-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .btn-submit {
+            background: white;
+            color: #667eea;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: transform 0.2s;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+        }
+        
+        .no-items {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+        
+        .no-items a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="{% url 'public-catalog' company_slug=company.public_slug %}" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Catalog
+            </a>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="form-container">
+            <h1 style="color: #667eea; margin-bottom: 2rem;">Book Equipment</h1>
+            
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" id="bookingForm" onsubmit="return handleFormSubmit(event);">
+                {% csrf_token %}
+                <!-- Hidden inputs for items selected but not currently visible (due to search) -->
+                <div id="hiddenSelectedItems"></div>
+                
+                <div class="form-section">
+                    <h2>Customer Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="customer_name">Full Name <span class="required">*</span></label>
+                        <input type="text" name="customer_name" id="customer_name" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customer_contact">Phone Number <span class="required">*</span></label>
+                            <input type="tel" name="customer_contact" id="customer_contact" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer_email">Email Address</label>
+                            <input type="email" name="customer_email" id="customer_email">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2>Rental Dates</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pickup_date">Pickup Date <span class="required">*</span></label>
+                            <input type="date" name="pickup_date" id="pickup_date" value="{{ start_date }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="return_date">Return Date <span class="required">*</span></label>
+                            <input type="date" name="return_date" id="return_date" value="{{ end_date }}" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2>Select Items</h2>
+                    
+                    <!-- Selected Items Summary - Always visible -->
+                    <div id="selectedItemsSummary" style="background: #e7f3ff; padding: 1.5rem; border-radius: 6px; margin-bottom: 1.5rem; border-left: 4px solid #667eea; display: none;">
+                        <h3 style="margin-bottom: 1rem; color: #004085;">
+                            <i class="fas fa-check-circle"></i> Selected Items Summary
+                        </h3>
+                        <div id="selectedItemsList" style="display: flex; flex-direction: column; gap: 10px;">
+                            <!-- Selected items will be displayed here -->
+                        </div>
+                        <p style="margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                            <i class="fas fa-info-circle"></i> These items will be included in your booking. You can remove them by setting quantity to 0 or unchecking assets.
+                        </p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 6px; margin-bottom: 1.5rem;">
+                        <div id="searchForm" style="display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 250px;">
+                                <label for="search" style="display: block; margin-bottom: 5px; font-weight: 500; color: #555;">
+                                    <i class="fas fa-search"></i> Search Items & Assets
+                                </label>
+                                <input type="text" 
+                                       name="search" 
+                                       id="search" 
+                                       value="{{ search_query }}" 
+                                       placeholder="Search by name, category, or type..."
+                                       onkeypress="if(event.key === 'Enter') { event.preventDefault(); handleSearchSubmit(); }"
+                                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;">
+                            </div>
+                            <div>
+                                <button type="button" onclick="handleSearchSubmit()" class="btn-primary" style="padding: 10px 24px; white-space: nowrap;">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                            </div>
+                            {% if search_query %}
+                            <div>
+                                <a href="?start_date={{ start_date }}&end_date={{ end_date }}{% if from_cart %}&from_cart=1{% endif %}" 
+                                   style="padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: 500;">
+                                    <i class="fas fa-times"></i> Clear
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if search_query %}
+                    <div style="background: #e7f3ff; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 4px solid #667eea;">
+                        <p style="margin: 0; color: #004085;">
+                            <i class="fas fa-info-circle"></i> 
+                            Showing results for "<strong>{{ search_query }}</strong>"
+                            {% if available_items|length > 0 or available_assets|length > 0 %}
+                                ({{ available_items|length }} item{{ available_items|length|pluralize }}, {{ available_assets|length }} asset{{ available_assets|length|pluralize }})
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if available_items or available_assets %}
+                    <div class="items-list">
+                        {% for item_data in available_items %}
+                        <div class="item-row" id="item-row-{{ item_data.item.id }}">
+                            {% if item_data.item.image %}
+                            <div class="item-image" style="width: 120px; height: 120px; flex-shrink: 0; margin-right: 1rem; border-radius: 8px; overflow: hidden; background: #f0f0f0;">
+                                <img src="{{ item_data.item.image.url }}" alt="{{ item_data.item.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                            {% else %}
+                            <div class="item-image-placeholder" style="width: 120px; height: 120px; flex-shrink: 0; margin-right: 1rem; border-radius: 8px; background: #e0e0e0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-image" style="font-size: 32px; color: #999;"></i>
+                            </div>
+                            {% endif %}
+                            <div class="item-info">
+                                <h4>{{ item_data.item.name }}</h4>
+                                <p>Category: {{ item_data.item.category }}</p>
+                                <p>{% get_currency_symbol company %}{{ item_data.item.daily_rental_rate|floatformat:2 }} per day</p>
+                                <p style="color: {% if item_data.availability.available > 0 %}#28a745{% else %}#dc3545{% endif %};">
+                                    Available: {{ item_data.availability.available }} / {{ item_data.availability.total }}
+                                </p>
+                            </div>
+                            <div class="item-quantity">
+                                <input type="hidden" name="item_id" value="{{ item_data.item.id }}">
+                                <div class="quantity-controls">
+                                    <button type="button" class="btn-quantity" onclick="changeQuantity({{ item_data.item.id }}, 1)">+</button>
+                                    <button type="button" class="btn-quantity" onclick="changeQuantity({{ item_data.item.id }}, -1)">-</button>
+                                </div>
+                                <input type="number" name="item_quantity" 
+                                       value="{% if from_cart %}{{ cart_items|get_cart_quantity:item_data.item.id }}{% elif selected_item_id == item_data.item.id %}1{% else %}0{% endif %}" 
+                                       min="0" 
+                                       max="{{ item_data.availability.available }}"
+                                       data-item-id="{{ item_data.item.id }}"
+                                       data-daily-rate="{{ item_data.item.daily_rental_rate }}"
+                                       onchange="calculateTotal()"
+                                       style="width: 80px;">
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        {% for asset_data in available_assets %}
+                        <div class="item-row">
+                            {% if asset_data.asset.image %}
+                            <div class="item-image" style="width: 120px; height: 120px; flex-shrink: 0; margin-right: 1rem; border-radius: 8px; overflow: hidden; background: #f0f0f0;">
+                                <img src="{{ asset_data.asset.image.url }}" alt="{{ asset_data.asset.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                            {% else %}
+                            <div class="item-image-placeholder" style="width: 120px; height: 120px; flex-shrink: 0; margin-right: 1rem; border-radius: 8px; background: #e0e0e0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-image" style="font-size: 32px; color: #999;"></i>
+                            </div>
+                            {% endif %}
+                            <div class="item-info">
+                                <h4>{{ asset_data.asset.name }}</h4>
+                                <p>Type: {{ asset_data.asset.asset_type }}</p>
+                                <p>{% get_currency_symbol company %}{{ asset_data.asset.daily_rental_rate|floatformat:2 }} per day</p>
+                                <p style="color: {% if asset_data.availability.available %}#28a745{% else %}#dc3545{% endif %};">
+                                    {% if asset_data.availability.available %}Available{% else %}Unavailable{% endif %}
+                                </p>
+                            </div>
+                            <div class="item-quantity">
+                                <input type="checkbox" name="asset_id" value="{{ asset_data.asset.id }}" 
+                                       data-daily-rate="{{ asset_data.asset.daily_rental_rate }}"
+                                       {% if from_cart and asset_data.asset.id in cart_assets %}checked{% elif selected_asset_id == asset_data.asset.id %}checked{% endif %}
+                                       {% if not asset_data.availability.available %}disabled{% endif %}
+                                       onchange="calculateTotal()">
+                                <label>Select</label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="no-items">
+                        <p>
+                            {% if search_query %}
+                                No items or assets match your search "<strong>{{ search_query }}</strong>". 
+                                Try different keywords or <a href="?start_date={{ start_date }}&end_date={{ end_date }}{% if from_cart %}&from_cart=1{% endif %}" style="color: #667eea;">clear your search</a>.
+                            {% else %}
+                                No items available for the selected dates.
+                                <a href="{% url 'public-catalog' company_slug=company.public_slug %}">Browse Available Items</a>
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="notes">Additional Notes</label>
+                        <textarea name="notes" id="notes" rows="4" placeholder="Any special requests or instructions..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Rental Terms and Conditions -->
+                {% if company.public_rental_terms %}
+                <div class="form-section" style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 8px; padding: 1.5rem; margin: 2rem 0;">
+                    <h2 style="color: #856404; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-exclamation-triangle"></i> Rental Terms & Conditions
+                    </h2>
+                    <div style="background: white; padding: 1.5rem; border-radius: 6px; max-height: 300px; overflow-y: auto; margin-bottom: 1rem; line-height: 1.8; color: #495057;">
+                        {{ company.public_rental_terms|linebreaks }}
+                    </div>
+                    <div style="display: flex; align-items: start; gap: 10px; padding: 1rem; background: white; border-radius: 6px;">
+                        <input type="checkbox" id="terms_acknowledged" name="terms_acknowledged" required style="margin-top: 4px; width: 20px; height: 20px; cursor: pointer;">
+                        <label for="terms_acknowledged" style="cursor: pointer; color: #856404; font-weight: 500;">
+                            I have read and agree to the rental terms and conditions above. I understand that I will be responsible for damages, lost items, late returns, and replacement fees as outlined.
+                        </label>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Default Terms if company hasn't set custom terms -->
+                <div class="form-section" style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 8px; padding: 1.5rem; margin: 2rem 0;">
+                    <h2 style="color: #856404; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-exclamation-triangle"></i> Rental Terms & Conditions
+                    </h2>
+                    <div style="background: white; padding: 1.5rem; border-radius: 6px; max-height: 300px; overflow-y: auto; margin-bottom: 1rem; line-height: 1.8; color: #495057;">
+                        <p><strong>1. Item Condition & Return:</strong> All items must be returned in the same condition as received. Any damage beyond normal wear and tear will result in charges.</p>
+                        <p><strong>2. Lost Items:</strong> If an item is lost or stolen, you will be charged the full replacement cost as specified for each item.</p>
+                        <p><strong>3. Late Returns:</strong> Late returns will incur additional daily rental charges at the standard daily rate for each day past the return date.</p>
+                        <p><strong>4. Replacement Fees:</strong> Damaged items will be assessed, and you will be charged either the repair cost or the full replacement cost, whichever is applicable.</p>
+                        <p><strong>5. Inspection:</strong> All items will be inspected upon return. Any issues must be reported immediately.</p>
+                        <p><strong>6. Payment:</strong> All charges for damages, lost items, or late returns must be paid within 7 days of notification.</p>
+                    </div>
+                    <div style="display: flex; align-items: start; gap: 10px; padding: 1rem; background: white; border-radius: 6px;">
+                        <input type="checkbox" id="terms_acknowledged" name="terms_acknowledged" required style="margin-top: 4px; width: 20px; height: 20px; cursor: pointer;">
+                        <label for="terms_acknowledged" style="cursor: pointer; color: #856404; font-weight: 500;">
+                            I have read and agree to the rental terms and conditions above. I understand that I will be responsible for damages, lost items, late returns, and replacement fees as outlined.
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="total-section">
+                    <h3>Estimated Total</h3>
+                    <div class="total-row">
+                        <span>Rental Days:</span>
+                        <span id="rentalDays">0</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">{% get_currency_symbol company %}0.00</span>
+                    </div>
+                    <div class="total-amount">
+                        <div class="total-row">
+                            <span>Estimated Total:</span>
+                            <span id="total">{% get_currency_symbol company %}0.00</span>
+                        </div>
+                    </div>
+                    
+                    {% if company.require_deposit and company.stripe_enabled or company.require_deposit and company.mobile_money_enabled or company.require_deposit and company.flutterwave_enabled or company.require_deposit and company.paypal_enabled %}
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px; margin: 1rem 0; border-left: 4px solid #667eea;">
+                        <div class="total-row" style="margin-bottom: 0.5rem;">
+                            <span>Deposit Required ({{ company.deposit_percentage }}%):</span>
+                            <span id="depositAmount" style="font-weight: 600; color: #667eea;">{% get_currency_symbol company %}0.00</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #6c757d; margin: 0.5rem 0 0 0;">
+                            <i class="fas fa-info-circle"></i> A deposit of <strong id="depositAmountText">{% get_currency_symbol company %}0.00</strong> is required to secure your booking. You can pay the remaining balance upon pickup.
+                        </p>
+                        
+                        {% if company.stripe_enabled or company.mobile_money_enabled or company.flutterwave_enabled or company.paypal_enabled %}
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #dee2e6;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #495057;">Payment Method:</label>
+                            <div style="display: grid; gap: 0.5rem;">
+                                {% if company.stripe_enabled %}
+                                <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: white; border: 2px solid #dee2e6; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                                    <input type="radio" name="payment_method" value="stripe" checked style="width: 18px; height: 18px; cursor: pointer;">
+                                    <i class="fas fa-credit-card" style="color: #667eea; font-size: 1.2rem;"></i>
+                                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                                        <span style="font-weight: 600; color: #495057; font-size: 0.95rem;">Credit/Debit Card</span>
+                                        <span style="font-size: 0.75rem; color: #6c757d;">Stripe</span>
+                                    </div>
+                                </label>
+                                {% endif %}
+                                {% if company.flutterwave_enabled %}
+                                <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: white; border: 2px solid #dee2e6; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                                    <input type="radio" name="payment_method" value="flutterwave" {% if not company.stripe_enabled %}checked{% endif %} style="width: 18px; height: 18px; cursor: pointer;">
+                                    <i class="fas fa-money-bill-wave" style="color: #f5a623; font-size: 1.2rem;"></i>
+                                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                                        <span style="font-weight: 600; color: #495057; font-size: 0.95rem;">Flutterwave</span>
+                                        <span style="font-size: 0.75rem; color: #6c757d;">Cards, Mobile Money, USSD</span>
+                                    </div>
+                                </label>
+                                {% endif %}
+                                {% if company.paypal_enabled %}
+                                <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: white; border: 2px solid #dee2e6; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                                    <input type="radio" name="payment_method" value="paypal" {% if not company.stripe_enabled and not company.flutterwave_enabled %}checked{% endif %} style="width: 18px; height: 18px; cursor: pointer;">
+                                    <i class="fab fa-paypal" style="color: #003087; font-size: 1.2rem;"></i>
+                                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                                        <span style="font-weight: 600; color: #495057; font-size: 0.95rem;">PayPal</span>
+                                        <span style="font-size: 0.75rem; color: #6c757d;">Pay with PayPal account</span>
+                                    </div>
+                                </label>
+                                {% endif %}
+                                {% if company.mobile_money_enabled and company.mtn_mobile_money_number %}
+                                <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: white; border: 2px solid #dee2e6; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                                    <input type="radio" name="payment_method" value="mtn_mobile_money" {% if not company.stripe_enabled and not company.flutterwave_enabled and not company.paypal_enabled %}checked{% endif %} style="width: 18px; height: 18px; cursor: pointer;">
+                                    <i class="fas fa-mobile-alt" style="color: #ffc107; font-size: 1.2rem;"></i>
+                                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                                        <span style="font-weight: 600; color: #495057; font-size: 0.95rem;">MTN Mobile Money</span>
+                                        <span style="font-size: 0.75rem; color: #6c757d;">Send to {{ company.mtn_mobile_money_number }}</span>
+                                    </div>
+                                </label>
+                                {% endif %}
+                                {% if company.mobile_money_enabled and company.airtel_money_number %}
+                                <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: white; border: 2px solid #dee2e6; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                                    <input type="radio" name="payment_method" value="airtel_money" {% if not company.stripe_enabled and not company.flutterwave_enabled and not company.paypal_enabled and not company.mtn_mobile_money_number %}checked{% endif %} style="width: 18px; height: 18px; cursor: pointer;">
+                                    <i class="fas fa-mobile-alt" style="color: #e60012; font-size: 1.2rem;"></i>
+                                    <div style="display: flex; flex-direction: column; gap: 2px;">
+                                        <span style="font-weight: 600; color: #495057; font-size: 0.95rem;">Airtel Money</span>
+                                        <span style="font-size: 0.75rem; color: #6c757d;">Send to {{ company.airtel_money_number }}</span>
+                                    </div>
+                                </label>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fas fa-calendar-check"></i> 
+                        {% if company.require_deposit and company.stripe_enabled or company.require_deposit and company.mobile_money_enabled or company.require_deposit and company.flutterwave_enabled or company.require_deposit and company.paypal_enabled %}
+                            Submit & Pay Deposit
+                        {% else %}
+                            Submit Booking Request
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script>
+        // Store selected items in localStorage to persist across searches
+        function saveSelectedItems() {
+            const selectedItems = {};
+            const selectedAssets = [];
+            const itemsMetadata = JSON.parse(localStorage.getItem('booking_items_metadata') || '{}');
+            const assetsMetadata = JSON.parse(localStorage.getItem('booking_assets_metadata') || '{}');
+            
+            // Get all item quantities and metadata
+            document.querySelectorAll('input[name="item_quantity"]').forEach(input => {
+                const quantity = parseInt(input.value) || 0;
+                const itemId = input.dataset.itemId;
+                if (quantity > 0 && itemId) {
+                    selectedItems[itemId] = quantity;
+                    // Store metadata if available
+                    const itemRow = input.closest('.item-row');
+                    if (itemRow) {
+                        const itemName = itemRow.querySelector('h4')?.textContent || 'Item';
+                        const itemCategory = itemRow.querySelector('p')?.textContent || '';
+                        const dailyRate = input.dataset.dailyRate || '0';
+                        itemsMetadata[itemId] = { name: itemName, category: itemCategory, rate: dailyRate };
+                    }
+                }
+            });
+            
+            // Get all selected assets and metadata
+            document.querySelectorAll('input[name="asset_id"]').forEach(checkbox => {
+                if (checkbox.checked) {
+                    selectedAssets.push(checkbox.value);
+                    // Store metadata if available
+                    const assetRow = checkbox.closest('.item-row');
+                    if (assetRow) {
+                        const assetName = assetRow.querySelector('h4')?.textContent || 'Asset';
+                        assetsMetadata[checkbox.value] = { name: assetName };
+                    }
+                }
+            });
+            
+            // Save to localStorage
+            localStorage.setItem('booking_selected_items', JSON.stringify(selectedItems));
+            localStorage.setItem('booking_selected_assets', JSON.stringify(selectedAssets));
+            localStorage.setItem('booking_items_metadata', JSON.stringify(itemsMetadata));
+            localStorage.setItem('booking_assets_metadata', JSON.stringify(assetsMetadata));
+        }
+        
+        // Restore selected items from localStorage
+        function restoreSelectedItems() {
+            try {
+                const selectedItems = JSON.parse(localStorage.getItem('booking_selected_items') || '{}');
+                const selectedAssets = JSON.parse(localStorage.getItem('booking_selected_assets') || '[]');
+                
+                // Restore item quantities
+                Object.keys(selectedItems).forEach(itemId => {
+                    const input = document.querySelector(`input[data-item-id="${itemId}"]`);
+                    if (input) {
+                        input.value = selectedItems[itemId];
+                        calculateTotal(); // Recalculate total
+                    }
+                });
+                
+                // Restore asset selections
+                selectedAssets.forEach(assetId => {
+                    const checkbox = document.querySelector(`input[name="asset_id"][value="${assetId}"]`);
+                    if (checkbox && !checkbox.disabled) {
+                        checkbox.checked = true;
+                        calculateTotal(); // Recalculate total
+                    }
+                });
+                
+                // Update summary display
+                updateSelectedItemsSummary();
+            } catch (e) {
+                console.error('Error restoring selected items:', e);
+            }
+        }
+        
+        // Update the selected items summary display
+        function updateSelectedItemsSummary() {
+            try {
+                const selectedItems = JSON.parse(localStorage.getItem('booking_selected_items') || '{}');
+                const selectedAssets = JSON.parse(localStorage.getItem('booking_selected_assets') || '[]');
+                const itemsMetadata = JSON.parse(localStorage.getItem('booking_items_metadata') || '{}');
+                const assetsMetadata = JSON.parse(localStorage.getItem('booking_assets_metadata') || '{}');
+                const summaryContainer = document.getElementById('selectedItemsSummary');
+                const itemsList = document.getElementById('selectedItemsList');
+                
+                // Clear previous content
+                itemsList.innerHTML = '';
+                
+                let hasSelections = false;
+                
+                // Display selected items (using metadata from localStorage)
+                Object.keys(selectedItems).forEach(itemId => {
+                    const quantity = selectedItems[itemId];
+                    if (quantity > 0) {
+                        hasSelections = true;
+                        const itemInfo = itemsMetadata[itemId] || { name: 'Item #' + itemId, category: '', rate: '0' };
+                        const itemDiv = document.createElement('div');
+                        itemDiv.style.cssText = 'background: white; padding: 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;';
+                        itemDiv.innerHTML = `
+                            <div>
+                                <strong>${itemInfo.name}</strong>
+                                <span style="color: #666; font-size: 0.9rem; margin-left: 10px;">${itemInfo.category}</span>
+                                <span style="color: #667eea; font-weight: 600; margin-left: 10px;">Qty: ${quantity}</span>
+                            </div>
+                            <button type="button" onclick="removeItemFromSelection('${itemId}')" style="background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">
+                                <i class="fas fa-times"></i> Remove
+                            </button>
+                        `;
+                        itemsList.appendChild(itemDiv);
+                    }
+                });
+                
+                // Display selected assets (using metadata from localStorage)
+                selectedAssets.forEach(assetId => {
+                    hasSelections = true;
+                    const assetInfo = assetsMetadata[assetId] || { name: 'Asset #' + assetId };
+                    const assetDiv = document.createElement('div');
+                    assetDiv.style.cssText = 'background: white; padding: 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center;';
+                    assetDiv.innerHTML = `
+                        <div>
+                            <strong>${assetInfo.name}</strong>
+                            <span style="color: #667eea; font-weight: 600; margin-left: 10px;">Selected</span>
+                        </div>
+                        <button type="button" onclick="removeAssetFromSelection('${assetId}')" style="background: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">
+                            <i class="fas fa-times"></i> Remove
+                        </button>
+                    `;
+                    itemsList.appendChild(assetDiv);
+                });
+                
+                // Show/hide summary based on selections
+                if (hasSelections) {
+                    summaryContainer.style.display = 'block';
+                } else {
+                    summaryContainer.style.display = 'none';
+                }
+            } catch (e) {
+                console.error('Error updating summary:', e);
+            }
+        }
+        
+        // Remove item from selection
+        function removeItemFromSelection(itemId) {
+            // Remove from visible input if it exists
+            const input = document.querySelector(`input[data-item-id="${itemId}"]`);
+            if (input) {
+                input.value = 0;
+            }
+            
+            // Remove from localStorage
+            const selectedItems = JSON.parse(localStorage.getItem('booking_selected_items') || '{}');
+            delete selectedItems[itemId];
+            localStorage.setItem('booking_selected_items', JSON.stringify(selectedItems));
+            
+            saveSelectedItems();
+            calculateTotal();
+            updateSelectedItemsSummary();
+        }
+        
+        // Remove asset from selection
+        function removeAssetFromSelection(assetId) {
+            // Remove from visible checkbox if it exists
+            const checkbox = document.querySelector(`input[name="asset_id"][value="${assetId}"]`);
+            if (checkbox) {
+                checkbox.checked = false;
+            }
+            
+            // Remove from localStorage
+            const selectedAssets = JSON.parse(localStorage.getItem('booking_selected_assets') || '[]');
+            const index = selectedAssets.indexOf(assetId);
+            if (index > -1) {
+                selectedAssets.splice(index, 1);
+            }
+            localStorage.setItem('booking_selected_assets', JSON.stringify(selectedAssets));
+            
+            saveSelectedItems();
+            calculateTotal();
+            updateSelectedItemsSummary();
+        }
+        
+        function handleSearchSubmit() {
+            // Save current selections before searching
+            saveSelectedItems();
+            
+            const searchInput = document.getElementById('search');
+            const searchQuery = searchInput.value.trim();
+            const pickupDate = document.getElementById('pickup_date').value;
+            const returnDate = document.getElementById('return_date').value;
+            
+            const params = new URLSearchParams();
+            params.append('start_date', pickupDate);
+            params.append('end_date', returnDate);
+            {% if from_cart %}params.append('from_cart', '1');{% endif %}
+            if (searchQuery) {
+                params.append('search', searchQuery);
+            }
+            
+            // Redirect to the same page with search parameters
+            window.location.href = window.location.pathname + '?' + params.toString();
+        }
+        
+        // Include all selected items (even if not visible) in form submission
+        function includeAllSelectedItems() {
+            const hiddenContainer = document.getElementById('hiddenSelectedItems');
+            hiddenContainer.innerHTML = ''; // Clear previous
+            
+            try {
+                const selectedItems = JSON.parse(localStorage.getItem('booking_selected_items') || '{}');
+                const selectedAssets = JSON.parse(localStorage.getItem('booking_selected_assets') || '[]');
+                
+                // Add hidden inputs for items that are selected but not currently visible
+                Object.keys(selectedItems).forEach(itemId => {
+                    const quantity = selectedItems[itemId];
+                    // Check if this item is already in the visible form
+                    const existingInput = document.querySelector(`input[name="item_id"][value="${itemId}"]`);
+                    if (!existingInput && quantity > 0) {
+                        // Item is selected but not visible, add hidden inputs
+                        hiddenContainer.innerHTML += `<input type="hidden" name="item_id" value="${itemId}">`;
+                        hiddenContainer.innerHTML += `<input type="hidden" name="item_quantity" value="${quantity}">`;
+                    }
+                });
+                
+                // Add hidden inputs for assets that are selected but not currently visible
+                selectedAssets.forEach(assetId => {
+                    const existingCheckbox = document.querySelector(`input[name="asset_id"][value="${assetId}"]`);
+                    if (!existingCheckbox) {
+                        // Asset is selected but not visible, add hidden input
+                        hiddenContainer.innerHTML += `<input type="hidden" name="asset_id" value="${assetId}">`;
+                    }
+                });
+            } catch (e) {
+                console.error('Error including selected items:', e);
+            }
+        }
+        
+        // Save selections whenever quantities change
+        document.addEventListener('DOMContentLoaded', function() {
+            // Restore selections when page loads
+            restoreSelectedItems();
+            
+            // Save selections when quantities change
+            document.querySelectorAll('input[name="item_quantity"]').forEach(input => {
+                input.addEventListener('change', function() {
+                    saveSelectedItems();
+                    calculateTotal();
+                    updateSelectedItemsSummary();
+                });
+            });
+            
+            // Save selections when assets are checked/unchecked
+            document.querySelectorAll('input[name="asset_id"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    saveSelectedItems();
+                    calculateTotal();
+                    updateSelectedItemsSummary();
+                });
+            });
+            
+            // Update summary periodically to catch any changes
+            setInterval(updateSelectedItemsSummary, 1000);
+        });
+        
+        function changeQuantity(itemId, change) {
+            const input = document.querySelector(`input[data-item-id="${itemId}"]`);
+            if (input) {
+                const current = parseInt(input.value) || 0;
+                const max = parseInt(input.max) || 0;
+                const newValue = Math.max(0, Math.min(max, current + change));
+                input.value = newValue;
+                saveSelectedItems(); // Save when quantity changes
+                calculateTotal();
+                updateSelectedItemsSummary();
+            }
+        }
+        
+        // Get currency symbol once at the top
+        const currencySymbol = '{% get_currency_symbol company %}';
+        
+        function calculateTotal() {
+            const pickupDateStr = document.getElementById('pickup_date').value;
+            const returnDateStr = document.getElementById('return_date').value;
+            
+            // Validate date inputs
+            if (!pickupDateStr || !returnDateStr) {
+                document.getElementById('rentalDays').textContent = '0';
+                document.getElementById('subtotal').textContent = currencySymbol + '0.00';
+                document.getElementById('total').textContent = currencySymbol + '0.00';
+                {% if company.stripe_enabled and company.require_deposit %}
+                document.getElementById('depositAmount').textContent = currencySymbol + '0.00';
+                document.getElementById('depositAmountText').textContent = currencySymbol + '0.00';
+                {% endif %}
+                return;
+            }
+            
+            // Parse dates (YYYY-MM-DD format)
+            const pickupParts = pickupDateStr.split('-');
+            const returnParts = returnDateStr.split('-');
+            
+            if (pickupParts.length !== 3 || returnParts.length !== 3) {
+                document.getElementById('rentalDays').textContent = '0';
+                document.getElementById('subtotal').textContent = currencySymbol + '0.00';
+                document.getElementById('total').textContent = currencySymbol + '0.00';
+                {% if company.stripe_enabled and company.require_deposit %}
+                document.getElementById('depositAmount').textContent = currencySymbol + '0.00';
+                document.getElementById('depositAmountText').textContent = currencySymbol + '0.00';
+                {% endif %}
+                return;
+            }
+            
+            const pickupDate = new Date(parseInt(pickupParts[0]), parseInt(pickupParts[1]) - 1, parseInt(pickupParts[2]));
+            const returnDate = new Date(parseInt(returnParts[0]), parseInt(returnParts[1]) - 1, parseInt(returnParts[2]));
+            
+            // Validate dates are valid
+            if (isNaN(pickupDate.getTime()) || isNaN(returnDate.getTime())) {
+                document.getElementById('rentalDays').textContent = '0';
+                document.getElementById('subtotal').textContent = currencySymbol + '0.00';
+                document.getElementById('total').textContent = currencySymbol + '0.00';
+                {% if company.stripe_enabled and company.require_deposit %}
+                document.getElementById('depositAmount').textContent = currencySymbol + '0.00';
+                document.getElementById('depositAmountText').textContent = currencySymbol + '0.00';
+                {% endif %}
+                return;
+            }
+            
+            // Check return date is after pickup date
+            if (returnDate <= pickupDate) {
+                document.getElementById('rentalDays').textContent = '0';
+                document.getElementById('subtotal').textContent = currencySymbol + '0.00';
+                document.getElementById('total').textContent = currencySymbol + '0.00';
+                {% if company.stripe_enabled and company.require_deposit %}
+                document.getElementById('depositAmount').textContent = currencySymbol + '0.00';
+                document.getElementById('depositAmountText').textContent = currencySymbol + '0.00';
+                {% endif %}
+                return;
+            }
+            
+            // Calculate rental days (difference in days)
+            const timeDiff = returnDate.getTime() - pickupDate.getTime();
+            const days = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('rentalDays').textContent = days;
+            
+            let subtotal = 0;
+            
+            // Calculate from items
+            document.querySelectorAll('input[name="item_quantity"]').forEach(input => {
+                const quantity = parseInt(input.value) || 0;
+                if (quantity > 0) {
+                    const dailyRate = parseFloat(input.dataset.dailyRate) || 0;
+                    subtotal += quantity * dailyRate * days;
+                }
+            });
+            
+            // Calculate from assets
+            document.querySelectorAll('input[name="asset_id"]:checked').forEach(checkbox => {
+                const dailyRate = parseFloat(checkbox.dataset.dailyRate) || 0;
+                subtotal += dailyRate * days;
+            });
+            
+            document.getElementById('subtotal').textContent = currencySymbol + subtotal.toFixed(2);
+            document.getElementById('total').textContent = currencySymbol + subtotal.toFixed(2);
+            
+            // Calculate deposit if enabled
+            {% if company.stripe_enabled and company.require_deposit %}
+            const depositPercentage = {{ company.deposit_percentage }};
+            const depositAmount = (subtotal * depositPercentage / 100);
+            document.getElementById('depositAmount').textContent = currencySymbol + depositAmount.toFixed(2);
+            document.getElementById('depositAmountText').textContent = currencySymbol + depositAmount.toFixed(2);
+            {% endif %}
+        }
+        
+        // Recalculate on date change
+        document.getElementById('pickup_date').addEventListener('change', calculateTotal);
+        document.getElementById('return_date').addEventListener('change', calculateTotal);
+        
+        // Initial calculation when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', calculateTotal);
+        } else {
+            // DOM already loaded, run immediately
+            calculateTotal();
+        }
+        
+        // Handle form submission - intercept if payment is required
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            {% if company.require_deposit and company.stripe_enabled or company.require_deposit and company.mobile_money_enabled or company.require_deposit and company.flutterwave_enabled or company.require_deposit and company.paypal_enabled %}
+            // Include all selected items first
+            includeAllSelectedItems();
+            
+            // Get form data
+            const formData = new FormData(event.target);
+            const totalAmount = parseFloat(document.getElementById('total').textContent.replace(currencySymbol, '').replace(/,/g, '')) || 0;
+            const depositPercentage = {{ company.deposit_percentage }};
+            const depositAmount = (totalAmount * depositPercentage / 100);
+            
+            if (totalAmount <= 0) {
+                alert('Please select at least one item or asset to book.');
+                return false;
+            }
+            
+            if (depositAmount <= 0) {
+                alert('Invalid deposit amount. Please contact us.');
+                return false;
+            }
+            
+            // Show loading
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            try {
+                // Create booking first (without payment)
+                const response = await fetch('{% url "public-booking" company_slug=company.public_slug %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                const responseData = await response.json();
+                
+                if (responseData.success && responseData.requires_payment) {
+                    // Booking created, now create payment session
+                    const bookingId = responseData.booking_id;
+                    
+                    // Get selected payment method
+                    const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'stripe';
+                    
+                    // Create payment session (Stripe or Mobile Money)
+                    const paymentResponse = await fetch('{% url "public-booking-payment-no-id" company_slug=company.public_slug %}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: JSON.stringify({
+                            booking_id: bookingId,
+                            amount: depositAmount.toFixed(2),
+                            payment_method: paymentMethod
+                        })
+                    });
+                    
+                    const paymentData = await paymentResponse.json();
+                    
+                    if (paymentData.success) {
+                        if (paymentData.payment_type === 'mobile_money') {
+                            // Redirect to mobile money payment instructions
+                            window.location.href = paymentData.redirect_url + `?method=${paymentMethod}&reference=${paymentData.payment_reference}`;
+                        } else if (paymentData.payment_type === 'flutterwave') {
+                            // Initialize Flutterwave payment
+                            if (typeof FlutterwaveCheckout !== 'undefined') {
+                                FlutterwaveCheckout({
+                                    public_key: paymentData.public_key,
+                                    tx_ref: 'BK' + bookingId + Date.now(),
+                                    amount: paymentData.amount,
+                                    currency: paymentData.currency,
+                                    payment_options: 'card,mobilemoney,ussd',
+                                    customer: {
+                                        email: paymentData.customer_email || '',
+                                        name: paymentData.customer_name || '',
+                                    },
+                                    customizations: {
+                                        title: 'Booking Deposit Payment',
+                                        description: `Deposit for booking ${paymentData.booking_number}`,
+                                    },
+                                    callback: function(data) {
+                                        // Redirect to success page
+                                        window.location.href = paymentData.redirect_url + '&tx_ref=' + data.tx_ref + '&transaction_id=' + data.transaction_id;
+                                    },
+                                    onclose: function() {
+                                        // User closed the modal
+                                        window.location.href = paymentData.cancel_url;
+                                    }
+                                });
+                            } else {
+                                alert('Flutterwave is not loaded. Please refresh the page and try again.');
+                                window.location.href = responseData.redirect_url || '{% url "public-booking-confirmation" company_slug=company.public_slug booking_id=0 %}'.replace('0', bookingId);
+                            }
+                        } else if (paymentData.checkout_url) {
+                            // Redirect to Stripe or PayPal checkout
+                            window.location.href = paymentData.checkout_url;
+                        } else {
+                            // Fallback to confirmation
+                            window.location.href = responseData.redirect_url || '{% url "public-booking-confirmation" company_slug=company.public_slug booking_id=0 %}'.replace('0', bookingId);
+                        }
+                    } else {
+                        // Payment setup failed, redirect to confirmation
+                        alert(paymentData.error || 'Failed to initiate payment. Please try again or contact us.');
+                        window.location.href = responseData.redirect_url || '{% url "public-booking-confirmation" company_slug=company.public_slug booking_id=0 %}'.replace('0', bookingId);
+                    }
+                } else if (responseData.success) {
+                    // No payment required, redirect to confirmation
+                    window.location.href = responseData.redirect_url || '{% url "public-booking-confirmation" company_slug=company.public_slug booking_id=0 %}'.replace('0', responseData.booking_id);
+                } else {
+                    // Form validation failed
+                    alert(responseData.error || 'An error occurred. Please try again.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Error submitting booking:', error);
+                alert('An error occurred. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+            
+            return false;
+            {% else %}
+            // No payment required, but still use AJAX for consistent handling
+            includeAllSelectedItems();
+            
+            // Show loading
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            try {
+                // Create booking via AJAX
+                const formData = new FormData(event.target);
+                const response = await fetch('{% url "public-booking" company_slug=company.public_slug %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                const responseData = await response.json();
+                
+                if (responseData.success) {
+                    // Redirect to confirmation
+                    window.location.href = responseData.redirect_url || '{% url "public-booking-confirmation" company_slug=company.public_slug booking_id=0 %}'.replace('0', responseData.booking_id);
+                } else {
+                    // Form validation failed
+                    alert(responseData.error || 'An error occurred. Please try again.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Error submitting booking:', error);
+                alert('An error occurred. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+            
+            return false;
+            {% endif %}
+        }
+    </script>
+</body>
+</html>
+

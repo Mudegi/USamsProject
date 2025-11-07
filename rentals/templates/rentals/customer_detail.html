@@ -1,0 +1,895 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Customer: {{ customer.name }}{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .customer-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+    
+    .customer-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px;
+        border-radius: 15px;
+        color: white;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .header-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        align-items: center;
+    }
+    
+    .customer-info h1 {
+        margin: 0 0 15px 0;
+        font-size: 32px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .info-item {
+        padding: 12px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 8px;
+    }
+    
+    .info-label {
+        font-size: 12px;
+        opacity: 0.9;
+        margin-bottom: 5px;
+    }
+    
+    .info-value {
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    .watchlist-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    .watchlist-on {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .watchlist-clear {
+        background: #28a745;
+        color: white;
+    }
+    
+    .section-card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #495057;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #667eea;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .order-card {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .order-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    }
+    
+    .order-card.unreconciled {
+        border-color: #ffc107;
+        background: #fffbf0;
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .order-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #212529;
+    }
+    
+    .order-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .badge-outstanding {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .badge-reconciled {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .fees-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .fee-item {
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .fee-label {
+        font-size: 12px;
+        color: #6c757d;
+        margin-bottom: 5px;
+    }
+    
+    .fee-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #212529;
+    }
+    
+    .total-due {
+        background: #fff3cd;
+        border: 2px solid #ffc107;
+        border-radius: 8px;
+        padding: 15px;
+        text-align: center;
+    }
+    
+    .total-due-label {
+        font-size: 14px;
+        color: #856404;
+        margin-bottom: 5px;
+    }
+    
+    .total-due-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #856404;
+    }
+    
+    .reconcile-form {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+        border-top: 3px solid #667eea;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #495057;
+        font-size: 14px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e9ecef;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .alert-item {
+        padding: 12px;
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        border-radius: 6px;
+        margin-bottom: 10px;
+    }
+    
+    .reconciliation-item {
+        padding: 12px;
+        background: #f8f9fa;
+        border-left: 4px solid #28a745;
+        border-radius: 6px;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+    
+    .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .back-link:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="customer-container">
+    <a href="{% url 'customer-list' %}" class="back-link">← Back to Customers</a>
+    
+    <div class="customer-header">
+        <div class="header-content">
+            <div class="customer-info">
+                <h1>👤 {{ customer.name }}</h1>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Contact Information</div>
+                        <div class="info-value">{{ customer.contact_info }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Watchlist Status</div>
+                        <div class="info-value">
+                            {% if customer.is_on_watch_list %}
+                                <span class="watchlist-badge watchlist-on">⚠️ On Watchlist</span>
+                            {% else %}
+                                <span class="watchlist-badge watchlist-clear">✅ Clear</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% if customer.is_on_watch_list and customer.watch_list_reason %}
+                <div style="margin-top: 15px; padding: 12px; background: rgba(255,255,255,0.2); border-radius: 8px;">
+                    <strong>Reason:</strong> {{ customer.watch_list_reason }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Alerts -->
+    {% if customer_alerts %}
+    <div class="section-card">
+        <div class="section-title">⚠️ Active Alerts</div>
+        {% for alert in customer_alerts %}
+        <div class="alert-item">
+            <strong>{{ alert.level }}:</strong> {{ alert.message }}
+            <span style="float: right; font-size: 12px; color: #6c757d;">
+                {{ alert.created_at|date:"M d, Y" }}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Outstanding Serialized Asset Dispatches / Reconciliation Section -->
+    <div class="section-card">
+        <div class="section-title">🔧 Outstanding Serialized Asset Fees</div>
+        
+        {% if unreconciled_dispatches %}
+        {% for dispatch in unreconciled_dispatches %}
+        <div class="order-card unreconciled">
+            <div class="order-header">
+                <div class="order-title">{{ dispatch.asset.name }} (Serial: {{ dispatch.asset.serial_number }})</div>
+                <span class="order-badge badge-outstanding">Outstanding</span>
+            </div>
+            
+            <div style="margin-bottom: 15px; color: #6c757d; font-size: 14px;">
+                Dispatched: {{ dispatch.dispatch_date|date:"M d, Y" }} | 
+                Expected Return: {{ dispatch.expected_return_date|date:"M d, Y" }} |
+                Actual Return: {{ dispatch.actual_return_date|date:"M d, Y" }}
+            </div>
+            
+            <div class="fees-grid">
+                {% if dispatch.late_fee_calculated > 0 and not dispatch.is_late_fee_reconciled %}
+                <div class="fee-item">
+                    <div class="fee-label">Late Fee</div>
+                    <div class="fee-value">${{ dispatch.late_fee_calculated|floatformat:2 }}</div>
+                    {% if dispatch.late_fee_paid > 0 %}
+                    <div style="font-size: 12px; color: #6c757d;">Paid: ${{ dispatch.late_fee_paid|floatformat:2 }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if dispatch.replacement_fee_charged > 0 and not dispatch.is_damage_reconciled %}
+                <div class="fee-item">
+                    <div class="fee-label">Damage/Replacement Fee</div>
+                    <div class="fee-value">${{ dispatch.replacement_fee_charged|floatformat:2 }}</div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="total-due">
+                <div class="total-due-label">Total Outstanding</div>
+                <div class="total-due-value">${{ dispatch.get_total_outstanding|floatformat:2 }}</div>
+            </div>
+            
+            <!-- Reconciliation Form for Dispatch -->
+            <div class="reconcile-form">
+                <h4 style="margin-top: 0; color: #495057;">📝 Reconcile This Dispatch</h4>
+                <form method="POST" action="{% url 'reconcile-dispatch' %}" id="reconcile-dispatch-form-{{ dispatch.id }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="dispatch_log_id" value="{{ dispatch.id }}">
+                    <input type="hidden" name="customer_id" value="{{ customer.id }}">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Reconcile</label>
+                        <select name="reconcile_type" id="reconcile_type_{{ dispatch.id }}" class="form-control" 
+                                onchange="toggleDispatchReconciliationFields({{ dispatch.id }})" required>
+                            {% if dispatch.late_fee_calculated > 0 and not dispatch.is_late_fee_reconciled %}
+                            <option value="late_fee">💰 Late Fee Payment</option>
+                            {% endif %}
+                            {% if dispatch.replacement_fee_charged > 0 and not dispatch.is_damage_reconciled %}
+                            <option value="damage_fee">🛠️ Damage/Replacement Fee</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    
+                    <!-- Fields for damage fee reconciliation -->
+                    <div id="damage_reconciliation_fields_{{ dispatch.id }}" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Reconciliation Type</label>
+                            <select name="reconciliation_type" id="reconciliation_type_{{ dispatch.id }}" 
+                                    class="form-control" onchange="toggleAssetReplacementFields({{ dispatch.id }})" required>
+                                <option value="Payment">💰 Payment Received</option>
+                                <option value="Replacement">🔄 Asset Replaced by Customer</option>
+                            </select>
+                        </div>
+                        
+                        <div id="payment_fields_{{ dispatch.id }}">
+                            <div class="form-group">
+                                <label class="form-label">Amount Paid ($)</label>
+                                <input type="number" name="amount_paid" id="amount_paid_{{ dispatch.id }}" 
+                                       value="{{ dispatch.replacement_fee_charged|floatformat:2 }}" 
+                                       step="0.01" min="{{ dispatch.replacement_fee_charged }}" 
+                                       class="form-control" placeholder="{{ dispatch.replacement_fee_charged }}">
+                                <small style="color: #6c757d; font-size: 12px;">
+                                    Replacement cost: ${{ dispatch.replacement_fee_charged|floatformat:2 }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div id="replacement_fields_{{ dispatch.id }}" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">Replacement Asset</label>
+                                <select name="asset_replaced_id" class="form-control">
+                                    <option value="">-- Select Replacement Asset --</option>
+                                    {% for asset in all_assets %}
+                                    {% if asset.asset_type == dispatch.asset.asset_type %}
+                                    <option value="{{ asset.id }}">
+                                        {{ asset.name }} (Serial: {{ asset.serial_number }}) - {{ asset.asset_type }}
+                                    </option>
+                                    {% endif %}
+                                    {% endfor %}
+                                </select>
+                                <small style="color: #6c757d; font-size: 12px;">
+                                    Select the asset that the customer is providing as replacement
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fields for late fee (always payment) -->
+                    <div id="late_fee_fields_{{ dispatch.id }}" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Amount Paid ($)</label>
+                            <input type="number" name="amount_paid" id="late_amount_paid_{{ dispatch.id }}" 
+                                   value="{{ dispatch.late_fee_calculated|floatformat:2 }}" 
+                                   step="0.01" min="0" max="{{ dispatch.late_fee_calculated }}" 
+                                   class="form-control" placeholder="{{ dispatch.late_fee_calculated }}">
+                            <small style="color: #6c757d; font-size: 12px;">
+                                Late fee: ${{ dispatch.late_fee_calculated|floatformat:2 }}
+                                {% if dispatch.asset.daily_rental_rate > 0 and dispatch.late_fee_calculated > 0 %}
+                                ({{ dispatch.get_days_late }} day{{ dispatch.get_days_late|pluralize }} × ${{ dispatch.asset.daily_rental_rate|floatformat:2 }} daily rate)
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea name="notes" rows="3" class="form-control" 
+                                  placeholder="Additional notes about this reconciliation..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">✅ Process Reconciliation</button>
+                </form>
+            </div>
+            
+            <script>
+            function toggleDispatchReconciliationFields(dispatchId) {
+                const reconcileType = document.getElementById('reconcile_type_' + dispatchId).value;
+                const damageFields = document.getElementById('damage_reconciliation_fields_' + dispatchId);
+                const lateFeeFields = document.getElementById('late_fee_fields_' + dispatchId);
+                
+                if (reconcileType === 'damage_fee') {
+                    damageFields.style.display = 'block';
+                    lateFeeFields.style.display = 'none';
+                    toggleAssetReplacementFields(dispatchId);
+                } else if (reconcileType === 'late_fee') {
+                    damageFields.style.display = 'none';
+                    lateFeeFields.style.display = 'block';
+                } else {
+                    damageFields.style.display = 'none';
+                    lateFeeFields.style.display = 'none';
+                }
+            }
+            
+            function toggleAssetReplacementFields(dispatchId) {
+                const reconciliationType = document.getElementById('reconciliation_type_' + dispatchId).value;
+                const paymentFields = document.getElementById('payment_fields_' + dispatchId);
+                const replacementFields = document.getElementById('replacement_fields_' + dispatchId);
+                
+                if (reconciliationType === 'Replacement') {
+                    paymentFields.style.display = 'none';
+                    replacementFields.style.display = 'block';
+                    document.getElementById('amount_paid_' + dispatchId).removeAttribute('required');
+                    document.querySelector('[name="asset_replaced_id"]').required = true;
+                } else {
+                    paymentFields.style.display = 'block';
+                    replacementFields.style.display = 'none';
+                    document.getElementById('amount_paid_' + dispatchId).required = true;
+                    document.querySelector('[name="asset_replaced_id"]').removeAttribute('required');
+                }
+            }
+            
+            // Initialize on page load
+            document.addEventListener('DOMContentLoaded', function() {
+                {% if dispatch.replacement_fee_charged > 0 and not dispatch.is_damage_reconciled %}
+                toggleDispatchReconciliationFields({{ dispatch.id }});
+                {% elif dispatch.late_fee_calculated > 0 and not dispatch.is_late_fee_reconciled %}
+                toggleDispatchReconciliationFields({{ dispatch.id }});
+                {% endif %}
+            });
+            </script>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <p>✅ No outstanding fees from serialized asset dispatches.</p>
+            <p style="font-size: 14px; color: #6c757d; margin-top: 10px;">
+                When assets are returned late or with damage, fees will appear here for reconciliation.
+            </p>
+            {% if customer.is_on_watch_list and "Late return" in customer.watch_list_reason %}
+            <div style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                <p style="margin: 0; font-weight: 600; color: #856404;">⚠️ Customer is on watchlist due to late returns</p>
+                <p style="margin: 5px 0 0 0; font-size: 13px; color: #856404;">
+                    {{ customer.watch_list_reason|truncatewords:30 }}
+                </p>
+                <p style="margin: 10px 0 0 0; font-size: 12px; color: #856404;">
+                    <strong>Note:</strong> If you don't see the reconciliation form above, the dispatch may need to be checked. 
+                    Please verify the asset return was processed correctly.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Dispatch History (for reference) -->
+    {% if all_dispatches %}
+    <div class="section-card">
+        <div class="section-title">📋 Recent Asset Dispatch History</div>
+        {% for dispatch in all_dispatches %}
+        <div class="order-card" style="margin-bottom: 15px;">
+            <div class="order-header">
+                <div class="order-title">{{ dispatch.asset.name }} (Serial: {{ dispatch.asset.serial_number }})</div>
+                {% if dispatch.actual_return_date %}
+                    {% if dispatch.late_fee_calculated > 0 or dispatch.replacement_fee_charged > 0 %}
+                        {% if dispatch.is_fully_reconciled %}
+                            <span class="order-badge" style="background: #d4edda; color: #155724;">Reconciled</span>
+                        {% else %}
+                            <span class="order-badge badge-outstanding">Outstanding</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="order-badge" style="background: #d1ecf1; color: #0c5460;">Returned</span>
+                    {% endif %}
+                {% else %}
+                    <span class="order-badge" style="background: #fff3cd; color: #856404;">Active</span>
+                {% endif %}
+            </div>
+            <div style="margin-bottom: 10px; color: #6c757d; font-size: 14px;">
+                Dispatched: {{ dispatch.dispatch_date|date:"M d, Y" }} | 
+                Expected Return: {{ dispatch.expected_return_date|date:"M d, Y" }}
+                {% if dispatch.actual_return_date %}
+                | Actual Return: {{ dispatch.actual_return_date|date:"M d, Y" }}
+                {% endif %}
+            </div>
+            {% if dispatch.late_fee_calculated > 0 %}
+            <div style="padding: 12px; background: #f8d7da; border-radius: 4px; margin-bottom: 5px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <div>
+                        <strong>Late Fee:</strong> ${{ dispatch.late_fee_calculated|floatformat:2 }}
+                        {% if dispatch.asset.daily_rental_rate > 0 %}
+                        <span style="font-size: 12px; color: #6c757d;">
+                            ({{ dispatch.get_days_late }} day{{ dispatch.get_days_late|pluralize }} × ${{ dispatch.asset.daily_rental_rate|floatformat:2 }})
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% if dispatch.is_late_fee_reconciled %}
+                    <span style="color: #155724; font-weight: 600;">✓ Fully Reconciled</span>
+                    {% else %}
+                    <span style="color: #721c24; font-weight: 600;">⚠ Outstanding</span>
+                    {% endif %}
+                </div>
+                {% if not dispatch.is_late_fee_reconciled %}
+                <form method="POST" action="{% url 'reconcile-dispatch' %}" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+                    {% csrf_token %}
+                    <input type="hidden" name="dispatch_log_id" value="{{ dispatch.id }}">
+                    <input type="hidden" name="customer_id" value="{{ customer.id }}">
+                    <input type="hidden" name="reconcile_type" value="late_fee">
+                    <div style="display: flex; gap: 10px; align-items: flex-end;">
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057;">Amount Paid ($)</label>
+                            <input type="number" name="amount_paid" 
+                                   value="{{ dispatch.late_fee_calculated|floatformat:2 }}" 
+                                   step="0.01" min="0" max="{{ dispatch.late_fee_calculated }}" 
+                                   style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;" 
+                                   required>
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057;">Notes (optional)</label>
+                            <input type="text" name="notes" 
+                                   placeholder="Payment notes..."
+                                   style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;">
+                        </div>
+                        <button type="submit" style="padding: 8px 20px; background: #28a745; color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                            ✅ Record Payment
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% if dispatch.replacement_fee_charged > 0 %}
+            <div style="padding: 12px; background: #f8d7da; border-radius: 4px; margin-bottom: 5px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <div>
+                        <strong>Damage/Replacement Fee:</strong> ${{ dispatch.replacement_fee_charged|floatformat:2 }}
+                    </div>
+                    {% if dispatch.is_damage_reconciled %}
+                    <span style="color: #155724; font-weight: 600;">✓ Reconciled</span>
+                    {% else %}
+                    <span style="color: #721c24; font-weight: 600;">⚠ Outstanding</span>
+                    {% endif %}
+                </div>
+                {% if not dispatch.is_damage_reconciled %}
+                <form method="POST" action="{% url 'reconcile-dispatch' %}" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #dee2e6;">
+                    {% csrf_token %}
+                    <input type="hidden" name="dispatch_log_id" value="{{ dispatch.id }}">
+                    <input type="hidden" name="customer_id" value="{{ customer.id }}">
+                    <input type="hidden" name="reconcile_type" value="damage_fee">
+                    <div style="margin-bottom: 10px;">
+                        <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057;">Reconciliation Type</label>
+                        <select name="reconciliation_type" id="reconcile_type_{{ dispatch.id }}" 
+                                onchange="toggleDamageReconciliationFields({{ dispatch.id }})"
+                                style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;" required>
+                            <option value="Payment">💰 Payment Received</option>
+                            <option value="Replacement">🔄 Asset Replaced by Customer</option>
+                        </select>
+                    </div>
+                    <div id="damage_payment_fields_{{ dispatch.id }}">
+                        <div style="display: flex; gap: 10px; align-items: flex-end;">
+                            <div style="flex: 1;">
+                                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057;">Amount Paid ($)</label>
+                                <input type="number" name="amount_paid" id="damage_amount_{{ dispatch.id }}"
+                                       value="{{ dispatch.replacement_fee_charged|floatformat:2 }}" 
+                                       step="0.01" min="{{ dispatch.replacement_fee_charged }}" 
+                                       style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;" 
+                                       required>
+                            </div>
+                            <div style="flex: 1;">
+                                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057;">Notes (optional)</label>
+                                <input type="text" name="notes" 
+                                       placeholder="Payment notes..."
+                                       style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;">
+                            </div>
+                            <button type="submit" style="padding: 8px 20px; background: #28a745; color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                                ✅ Record Payment
+                            </button>
+                        </div>
+                    </div>
+                    <div id="damage_replacement_fields_{{ dispatch.id }}" style="display: none;">
+                        <div style="display: flex; gap: 10px; align-items: flex-end;">
+                            <div style="flex: 2;">
+                                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057;">Replacement Asset</label>
+                                <select name="asset_replaced_id" style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;" required>
+                                    <option value="">-- Select Replacement Asset --</option>
+                                    {% for asset in all_assets %}
+                                    {% if asset.asset_type == dispatch.asset.asset_type %}
+                                    <option value="{{ asset.id }}">
+                                        {{ asset.name }} (Serial: {{ asset.serial_number }})
+                                    </option>
+                                    {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div style="flex: 1;">
+                                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #495057;">Notes (optional)</label>
+                                <input type="text" name="notes" 
+                                       placeholder="Replacement notes..."
+                                       style="width: 100%; padding: 8px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px;">
+                            </div>
+                            <button type="submit" style="padding: 8px 20px; background: #28a745; color: white; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                                ✅ Record Replacement
+                            </button>
+                        </div>
+                        <input type="hidden" name="amount_paid" value="0.00">
+                    </div>
+                </form>
+                <script>
+                function toggleDamageReconciliationFields(dispatchId) {
+                    const reconcileType = document.getElementById('reconcile_type_' + dispatchId).value;
+                    const paymentFields = document.getElementById('damage_payment_fields_' + dispatchId);
+                    const replacementFields = document.getElementById('damage_replacement_fields_' + dispatchId);
+                    const amountInput = document.getElementById('damage_amount_' + dispatchId);
+                    
+                    if (reconcileType === 'Replacement') {
+                        paymentFields.style.display = 'none';
+                        replacementFields.style.display = 'block';
+                        if (amountInput) amountInput.removeAttribute('required');
+                    } else {
+                        paymentFields.style.display = 'block';
+                        replacementFields.style.display = 'none';
+                        if (amountInput) amountInput.required = true;
+                    }
+                }
+                </script>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Outstanding Orders / Reconciliation Section -->
+    <div class="section-card">
+        <div class="section-title">💰 Outstanding Orders & Reconciliation</div>
+        
+        {% if unreconciled_orders %}
+            {% for order in unreconciled_orders %}
+            <div class="order-card unreconciled">
+                <div class="order-header">
+                    <div class="order-title">Order #{{ order.company_order_number }}</div>
+                    <span class="order-badge badge-outstanding">Outstanding</span>
+                </div>
+                
+                <div style="margin-bottom: 15px; color: #6c757d; font-size: 14px;">
+                    Returned: {{ order.actual_return_date|date:"M d, Y" }} | 
+                    Checkout: {{ order.checkout_date|date:"M d, Y" }}
+                </div>
+                
+                <div class="fees-grid">
+                    <div class="fee-item">
+                        <div class="fee-label">Late Fees</div>
+                        <div class="fee-value">${{ order.total_late_fee_calculated|floatformat:2 }}</div>
+                    </div>
+                    <div class="fee-item">
+                        <div class="fee-label">Damage/Loss Fees</div>
+                        <div class="fee-value">${{ order.total_replacement_fee_calculated|floatformat:2 }}</div>
+                    </div>
+                    <div class="fee-item">
+                        <div class="fee-label">Amount Paid</div>
+                        <div class="fee-value">${{ order.total_amount_paid|floatformat:2 }}</div>
+                    </div>
+                </div>
+                
+                <div class="total-due">
+                    <div class="total-due-label">Total Outstanding</div>
+                    <div class="total-due-value">${{ order.get_total_outstanding|floatformat:2 }}</div>
+                </div>
+                
+                <!-- Reconciliation Form -->
+                <div class="reconcile-form">
+                    <h4 style="margin-top: 0; color: #495057;">📝 Reconcile This Order</h4>
+                    <form method="POST" action="{% url 'reconcile-issue' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="customer_id" value="{{ customer.id }}">
+                        <input type="hidden" name="order_id" value="{{ order.id }}">
+                        
+                        <div class="form-group">
+                            <label class="form-label">Issue Type</label>
+                            <select name="issue_type" class="form-control" required>
+                                <option value="Late Fee">Late Fee</option>
+                                <option value="Damage Fee">Damage/Replacement Fee</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Reconciliation Type</label>
+                            <select name="reconciliation_type" id="reconciliation_type_{{ order.id }}" 
+                                    class="form-control" onchange="toggleReplacementFields({{ order.id }})" required>
+                                <option value="Payment">💰 Payment Received</option>
+                                <option value="Replacement">🔄 Item Replaced by Customer</option>
+                            </select>
+                        </div>
+                        
+                        <div id="payment_fields_{{ order.id }}">
+                            <div class="form-group">
+                                <label class="form-label">Amount Paid ($)</label>
+                                <input type="number" name="amount_paid" value="0.00" step="0.01" min="0" 
+                                       class="form-control" placeholder="0.00">
+                            </div>
+                        </div>
+                        
+                        <div id="replacement_fields_{{ order.id }}" style="display:none;">
+                            <div class="form-group">
+                                <label class="form-label">Item Replaced</label>
+                                <select name="item_replaced" id="item_replaced_{{ order.id }}" class="form-control">
+                                    <option value="">-- Select Item from Order --</option>
+                                    {% for line in order.line_items.all %}
+                                    <option value="{{ line.item.id }}">{{ line.item.name }} (Qty: {{ line.quantity }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Quantity Replaced</label>
+                                <input type="number" name="quantity_replaced" id="quantity_replaced_{{ order.id }}" 
+                                       value="0" min="0" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Notes</label>
+                            <textarea name="notes" rows="3" class="form-control" 
+                                      placeholder="Additional notes about this reconciliation..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">✅ Process Reconciliation</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <p style="font-size: 18px; margin-bottom: 10px;">✅ All Clear!</p>
+                <p>No outstanding fees or unreconciled orders for this customer.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Reconciliations -->
+    {% if recent_reconciliations %}
+    <div class="section-card">
+        <div class="section-title">📋 Recent Reconciliations</div>
+        {% for recon in recent_reconciliations %}
+        <div class="reconciliation-item">
+            <strong>{{ recon.reconciliation_type }}</strong> - 
+            {% if recon.reconciliation_type == 'Payment' %}
+                ${{ recon.amount_paid|floatformat:2 }} paid
+            {% else %}
+                {{ recon.quantity_replaced }}x {{ recon.item_replaced.name|default:"Item" }} replaced
+            {% endif %}
+            <br>
+            <span style="font-size: 12px; color: #6c757d;">
+                {{ recon.issue_type }} | {{ recon.date_reconciled|date:"M d, Y H:i" }}
+                {% if recon.notes %}| {{ recon.notes }}{% endif %}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Order History -->
+    {% if all_orders %}
+    <div class="section-card">
+        <div class="section-title">📦 Order History</div>
+        <div style="display: grid; gap: 10px;">
+            {% for order in all_orders %}
+            <div style="padding: 12px; background: #f8f9fa; border-radius: 6px; border-left: 4px solid {% if order.is_fully_reconciled %}#28a745{% else %}#ffc107{% endif %};">
+                <strong>Order #{{ order.company_order_number }}</strong> - 
+                {{ order.checkout_date|date:"M d, Y" }}
+                {% if order.actual_return_date %} | Returned: {{ order.actual_return_date|date:"M d, Y" }}{% endif %}
+                <span style="float: right;">
+                    {% if order.is_fully_reconciled %}
+                        <span class="order-badge badge-reconciled">Reconciled</span>
+                    {% else %}
+                        <span class="order-badge badge-outstanding">Outstanding: ${{ order.get_total_outstanding|floatformat:2 }}</span>
+                    {% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleReplacementFields(orderId) {
+    const reconType = document.getElementById(`reconciliation_type_${orderId}`).value;
+    const paymentFields = document.getElementById(`payment_fields_${orderId}`);
+    const replacementFields = document.getElementById(`replacement_fields_${orderId}`);
+    
+    if (reconType === 'Replacement') {
+        paymentFields.style.display = 'none';
+        replacementFields.style.display = 'block';
+        // Make replacement fields required
+        document.getElementById(`item_replaced_${orderId}`).required = true;
+        document.getElementById(`quantity_replaced_${orderId}`).required = true;
+        // Remove required from payment
+        paymentFields.querySelector('input[name="amount_paid"]').required = false;
+    } else {
+        paymentFields.style.display = 'block';
+        replacementFields.style.display = 'none';
+        // Make payment required
+        paymentFields.querySelector('input[name="amount_paid"]').required = true;
+        // Remove required from replacement
+        document.getElementById(`item_replaced_${orderId}`).required = false;
+        document.getElementById(`quantity_replaced_${orderId}`).required = false;
+    }
+}
+
+// Initialize all forms
+{% for order in unreconciled_orders %}
+toggleReplacementFields({{ order.id }});
+{% endfor %}
+</script>
+{% endblock %}

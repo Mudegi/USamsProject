@@ -1,0 +1,268 @@
+{% extends 'rentals/base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .profile-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        background-color: #4CAF50;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 36px;
+        font-weight: bold;
+    }
+    .profile-info h1 {
+        margin: 0 0 10px 0;
+        color: #2c3e50;
+        font-size: 24px;
+    }
+    .profile-info p {
+        margin: 0;
+        color: #6c757d;
+        font-size: 14px;
+    }
+    .profile-sections {
+        display: grid;
+        gap: 20px;
+    }
+    .profile-section {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .section-header {
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .section-header h2 {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 18px;
+    }
+    .section-content {
+        padding: 20px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #495057;
+        font-weight: 500;
+        font-size: 14px;
+    }
+    .form-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: border-color 0.3s ease;
+    }
+    .form-input:focus {
+        border-color: #80bdff;
+        outline: none;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+    .btn-save {
+        background-color: #4CAF50;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .btn-save:hover {
+        background-color: #45a049;
+    }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    .info-label {
+        color: #6c757d;
+        font-size: 14px;
+    }
+    .info-value {
+        color: #2c3e50;
+        font-weight: 500;
+        font-size: 14px;
+    }
+    .alert {
+        padding: 12px 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .alert-error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    /* Hide all messages on profile page */
+    .alert, .messages, .alert-success, .alert-error, .alert-info, .alert-warning {
+        display: none !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    
+
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {% if user_company.logo %}
+                <img src="{{ user_company.logo.url }}" alt="{{ user_company.name }} Logo" style="width: 100px; height: 100px; object-fit: contain; border-radius: 50%; background: white; padding: 8px;">
+            {% else %}
+                {{ user.username|make_list|first|upper }}
+            {% endif %}
+        </div>
+        <div class="profile-info">
+            <h1>{{ user.get_full_name|default:user.username }}</h1>
+            <p>{{ user.email }}</p>
+            {% if user.profile.company %}
+                <p style="margin-top: 8px;">
+                    <span>Company: {{ user.profile.company.name }}</span>
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-sections">
+        <div class="profile-section">
+            <div class="section-header">
+                <h2>Account Information</h2>
+            </div>
+            <div class="section-content">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" class="form-input" 
+                               value="{{ user.first_name }}" placeholder="Enter your first name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" class="form-input" 
+                               value="{{ user.last_name }}" placeholder="Enter your last name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-input" 
+                               value="{{ user.email }}" placeholder="Enter your email">
+                    </div>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <div class="section-header">
+                <h2>Security</h2>
+            </div>
+            <div class="section-content">
+                <div class="info-row">
+                    <span class="info-label">Last Login</span>
+                    <span class="info-value">{{ user.last_login|date:"F j, Y, g:i a" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Account Created</span>
+                    <span class="info-value">{{ user.date_joined|date:"F j, Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Password</span>
+                    <a href="{% url 'password_change' %}" class="btn-save" style="text-decoration: none;">Change Password</a>
+                </div>
+            </div>
+        </div>
+
+        {% if user.profile.company %}
+        <div class="profile-section">
+            <div class="section-header">
+                <h2>Company Information</h2>
+            </div>
+            <div class="section-content">
+                <div class="info-row" style="align-items: center; margin-bottom: 20px;">
+                    <span class="info-label">Company Name</span>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        {% if user_company.logo %}
+                            <img src="{{ user_company.logo.url }}" alt="{{ user_company.name }} Logo" style="max-width: 60px; max-height: 60px; object-fit: contain; border-radius: 4px; border: 1px solid #dee2e6;">
+                        {% endif %}
+                        <span class="info-value">{{ user.profile.company.name }}</span>
+                    </div>
+                </div>
+                <form method="POST" enctype="multipart/form-data" style="border-top: 1px solid #eee; padding-top: 20px;">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" for="logo">Company Logo</label>
+                        {% if user_company.logo %}
+                            <div style="margin-bottom: 10px;">
+                                <img src="{{ user_company.logo.url }}" alt="Current Logo" style="max-width: 150px; max-height: 150px; object-fit: contain; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px; background: #f8f9fa;">
+                            </div>
+                        {% endif %}
+                        <input type="file" id="logo" name="logo" accept="image/*" class="form-input" style="padding: 8px;">
+                        <small style="color: #6c757d; font-size: 12px; display: block; margin-top: 5px;">
+                            Upload a logo to display on invoices. Recommended size: 200x100px. Formats: JPG, PNG, GIF.
+                        </small>
+                    </div>
+                    <button type="submit" class="btn-save">Update Logo</button>
+                </form>
+                {% if user.profile.company.email %}
+                <div class="info-row">
+                    <span class="info-label">Company Email</span>
+                    <span class="info-value">{{ user.profile.company.email }}</span>
+                </div>
+                {% endif %}
+                {% if user.profile.company.phone %}
+                <div class="info-row">
+                    <span class="info-label">Company Phone</span>
+                    <span class="info-value">{{ user.profile.company.phone }}</span>
+                </div>
+                {% endif %}
+                {% if user.profile.company.address %}
+                <div class="info-row">
+                    <span class="info-label">Company Address</span>
+                    <span class="info-value">{{ user.profile.company.address }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

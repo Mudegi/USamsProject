@@ -1,0 +1,47 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Function Report{% endblock %}
+
+{% block content %}
+<h1>Function Report</h1>
+
+<form method="GET" style="background: #fff; padding: 20px; margin-bottom: 20px;">
+    <label for="function_event">Select a Function/Event:</label>
+    <select name="function_event" id="function_event" onchange="this.form.submit()" style="padding: 8px;">
+        <option value="">-- Select Event --</option>
+        {% for func in functions %}
+        <option value="{{ func.id }}" {% if selected_function.id == func.id %}selected{% endif %}>
+            {{ func.name }} ({{ func.start_datetime|date:"Y-m-d" }})
+        </option>
+        {% endfor %}
+    </select>
+</form>
+
+{% if selected_function %}
+    <h2>Report for: {{ selected_function.name }}</h2>
+    <p><strong>Site:</strong> {{ selected_function.site.name }}</p>
+    <p><strong>Date/Time:</strong> {{ selected_function.start_datetime }}</p>
+    <p><strong>Manager Notes:</strong> {{ selected_function.notes|default:"N/A" }}</p>
+
+    <h3>Assigned Staff & Tasks</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Task Description</th>
+                <th>Hours Worked (if logged)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for assignment in assignments %}
+            <tr>
+                <td>{{ assignment.employee.name }}</td>
+                <td>{{ assignment.task_description }}</td>
+                <td>{{ assignment.hours_worked|default:"--" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3">No staff assigned to this function yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Add Signature - {{ function.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'function-detail' function.id %}" class="back-link">
+        ← Back to Function
+    </a>
+    
+    <div class="page-header">
+        <h1 class="page-title">
+            <span>✍️</span> Add Signature/Confirmation
+        </h1>
+        <p style="color: #6c757d; margin-top: 10px;">Record a signature or confirmation for {{ function.name }}</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-content">
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div style="background: #ffebee; color: #c62828; padding: 12px; border-radius: 4px; margin-bottom: 20px;">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                
+                <div class="form-group">
+                    <label for="{{ form.signature_type.id_for_label }}">{{ form.signature_type.label }}</label>
+                    {{ form.signature_type }}
+                    {% if form.signature_type.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.signature_type.errors }}
+                        </div>
+                    {% endif %}
+                    <small style="color: #6c757d; font-size: 12px;">
+                        Select the type of confirmation being signed.
+                    </small>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="{{ form.signee_name.id_for_label }}">{{ form.signee_name.label }}</label>
+                        {{ form.signee_name }}
+                        {% if form.signee_name.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                                {{ form.signee_name.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.signee_contact.id_for_label }}">{{ form.signee_contact.label }}</label>
+                        {{ form.signee_contact }}
+                        {% if form.signee_contact.errors %}
+                            <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                                {{ form.signee_contact.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.confirmation_notes.id_for_label }}">{{ form.confirmation_notes.label }}</label>
+                    {{ form.confirmation_notes }}
+                    {% if form.confirmation_notes.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.confirmation_notes.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="background: #fff3e0; padding: 15px; border-radius: 6px; margin: 20px 0;">
+                    <strong style="color: #e65100;">Note:</strong>
+                    <p style="margin: 5px 0 0 0; color: #e65100; font-size: 14px;">
+                        For digital signatures, you can capture the signature using a signature pad or upload a signature image. The signature data field will be populated automatically.
+                    </p>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+                    <a href="{% url 'function-detail' function.id %}" class="btn" style="background: #6c757d; color: white;">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <span>💾</span> Save Signature
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

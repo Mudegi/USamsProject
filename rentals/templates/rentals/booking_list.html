@@ -1,0 +1,158 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Bookings{% endblock %}
+
+{% block content %}
+<h1>Bookings</h1>
+
+<!-- Search and Filters -->
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center;">
+    <input
+        type="text"
+        name="q"
+        placeholder="Search by booking number, customer, or function..."
+        value="{{ search_query }}"
+        hx-get="{% url 'booking-list' %}"
+        hx-trigger="keyup changed delay:500ms"
+        hx-target="#results"
+        hx-include="[name='status'], [name='type']"
+        hx-push-url="true"
+        style="padding: 10px 14px; flex: 1; min-width: 200px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; transition: border-color 0.2s;">
+    
+    <select name="status" 
+            hx-get="{% url 'booking-list' %}"
+            hx-trigger="change"
+            hx-target="#results"
+            hx-include="[name='q'], [name='type']"
+            hx-push-url="true"
+            style="padding: 10px 14px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; min-width: 150px;">
+        <option value="">All Statuses</option>
+        {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    
+    <select name="type"
+            hx-get="{% url 'booking-list' %}"
+            hx-trigger="change"
+            hx-target="#results"
+            hx-include="[name='q'], [name='status']"
+            hx-push-url="true"
+            style="padding: 10px 14px; font-size: 16px; border: 2px solid #e0e0e0; border-radius: 6px; min-width: 150px;">
+        <option value="">All Types</option>
+        {% for value, label in booking_type_choices %}
+            <option value="{{ value }}" {% if booking_type_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    
+    {% if search_query or status_filter or booking_type_filter %}
+    <a href="{% url 'booking-list' %}" style="padding: 10px 20px; background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%); color: white; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Clear Filters</a>
+    {% endif %}
+</div>
+
+<!-- Summary Stats -->
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+    <div style="padding: 12px 16px; background: #f0f0f0; border-radius: 6px; flex: 1; min-width: 120px;">
+        <strong>Total:</strong> {{ total_bookings }}
+    </div>
+    <div style="padding: 12px 16px; background: #fff3cd; border-radius: 6px; flex: 1; min-width: 120px;">
+        <strong>Pending:</strong> {{ pending_bookings }}
+    </div>
+    <div style="padding: 12px 16px; background: #d1ecf1; border-radius: 6px; flex: 1; min-width: 120px;">
+        <strong>Confirmed:</strong> {{ confirmed_bookings }}
+    </div>
+    <div style="padding: 12px 16px; background: #d4edda; border-radius: 6px; flex: 1; min-width: 120px;">
+        <strong>Upcoming:</strong> {{ upcoming_bookings }}
+    </div>
+</div>
+
+<a href="{% url 'create-booking' %}" style="display: inline-block; margin-bottom: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: 500; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;">
+    + New Booking
+</a>
+
+<div id="results">
+    <div class="table-responsive">
+    <table>
+        <thead>
+            <tr>
+                <th>Booking #</th>
+                <th>Type</th>
+                <th>Customer/Function</th>
+                <th>Pickup Date</th>
+                <th>Return Date</th>
+                <th>Status</th>
+                <th>Deposit</th>
+                <th>Total</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+            <tr>
+                <td><a href="{% url 'booking-detail' booking.id %}">{{ booking.booking_number }}</a></td>
+                <td>{{ booking.get_booking_type_display }}</td>
+                <td>
+                    {% if booking.booking_type == 'customer' %}
+                        {{ booking.customer.name }}
+                    {% else %}
+                        {{ booking.function.name }}
+                    {% endif %}
+                </td>
+                <td>{{ booking.scheduled_pickup_date }}</td>
+                <td>{{ booking.scheduled_return_date }}</td>
+                <td>
+                    <span style="
+                        padding: 3px 8px;
+                        border-radius: 3px;
+                        {% if booking.status == 'pending' %}background: #fff3cd; color: #856404;
+                        {% elif booking.status == 'confirmed' %}background: #d1ecf1; color: #0c5460;
+                        {% elif booking.status == 'converted' %}background: #d4edda; color: #155724;
+                        {% elif booking.status == 'cancelled' %}background: #f8d7da; color: #721c24;
+                        {% else %}background: #e2e3e5; color: #383d41;{% endif %}
+                    ">
+                        {{ booking.get_status_display }}
+                    </span>
+                </td>
+                <td>${{ booking.deposit_amount }}</td>
+                <td>${{ booking.estimated_total_cost }}</td>
+                <td>
+                    <a href="{% url 'booking-detail' booking.id %}">View</a>
+                    {% if booking.status in 'pending,confirmed' %}
+                        | <a href="{% url 'convert-booking' booking.id %}">Convert</a>
+                        | <a href="{% url 'cancel-booking' booking.id %}">Cancel</a>
+                    {% endif %}
+                    {% if booking.converted_rental_order %}
+                        | <a href="{% url 'order-invoice' booking.converted_rental_order.id %}">View Order</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9">No bookings found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    {% if bookings.has_other_pages %}
+    <div class="pagination" style="margin-top: 20px;">
+        <span class="step-links">
+            {% if bookings.has_previous %}
+                <a href="?page=1&status={{ status_filter }}&type={{ booking_type_filter }}&q={{ search_query }}">&laquo; first</a>
+                <a href="?page={{ bookings.previous_page_number }}&status={{ status_filter }}&type={{ booking_type_filter }}&q={{ search_query }}">previous</a>
+            {% endif %}
+
+            <span class="current">
+                Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}.
+            </span>
+
+            {% if bookings.has_next %}
+                <a href="?page={{ bookings.next_page_number }}&status={{ status_filter }}&type={{ booking_type_filter }}&q={{ search_query }}">next</a>
+                <a href="?page={{ bookings.paginator.num_pages }}&status={{ status_filter }}&type={{ booking_type_filter }}&q={{ search_query }}">last &raquo;</a>
+            {% endif %}
+        </span>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

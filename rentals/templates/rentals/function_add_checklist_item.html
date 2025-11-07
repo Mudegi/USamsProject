@@ -1,0 +1,61 @@
+{% extends 'rentals/base.html' %}
+{% block title %}Add Checklist Item - {{ function.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'function-detail' function.id %}" class="back-link">
+        ← Back to Function
+    </a>
+    
+    <div class="page-header">
+        <h1 class="page-title">
+            <span>✅</span> Add Checklist Item
+        </h1>
+        <p style="color: #6c757d; margin-top: 10px;">Add a new item to the pre-function checklist</p>
+    </div>
+
+    <div class="section-card">
+        <div class="section-content">
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div style="background: #ffebee; color: #c62828; padding: 12px; border-radius: 4px; margin-bottom: 20px;">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                
+                <div class="form-group">
+                    <label for="{{ form.item_text.id_for_label }}">{{ form.item_text.label }}</label>
+                    {{ form.item_text }}
+                    {% if form.item_text.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.item_text.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                    {{ form.notes }}
+                    {% if form.notes.errors %}
+                        <div style="color: #dc3545; font-size: 12px; margin-top: 4px;">
+                            {{ form.notes.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+                    <a href="{% url 'function-detail' function.id %}" class="btn" style="background: #6c757d; color: white;">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <span>➕</span> Add Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
